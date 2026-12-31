@@ -71,10 +71,6 @@ brew install Danadev25L/pacenote/pacenote
 cargo install --git https://github.com/Danadev25L/pacenote
 ```
 
-<!--npm-->
-Or with npm: `npm install -g pacenote`. To try it without installing, write `npx -y pacenote` instead of `pacenote`.
-<!--/npm-->
-
 Then:
 
 ```bash
@@ -172,9 +168,6 @@ For Cursor and other programs that keep their servers in a JSON file:
 In T3 Code, add an MCP server in the settings, with the command `pacenote` and the argument `mcp`. All agents in there can use it then.
 
 If a program does not find `pacenote`, write the whole path there. `which pacenote` shows it.
-<!--npm-->
-Without installing, the command is `npx` and the arguments are `-y pacenote mcp`.
-<!--/npm-->
 
 Your AI has three new tools:
 
@@ -266,9 +259,6 @@ async fn main() -> pacenote::Result<()> {
 ```
 
 **From JavaScript?** [Version 1](https://github.com/Danadev25L/pacenote/tree/v1.0.0) is a JavaScript library, and you can stay on it: `npm install github:Danadev25L/pacenote#v1.0.0`. Only there the notes also work on a page that you control with Playwright or Puppeteer.
-<!--npm-->
-The same from npm: `npm install pacenote@1`.
-<!--/npm-->
 
 ## How it works
 
