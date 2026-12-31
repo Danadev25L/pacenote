@@ -1,6 +1,6 @@
 # Functions, options and commands
 
-Everything that Pacenote offers, checked against the code of version 2.0.1. How the parts work together is in [architecture.md](architecture.md).
+Everything that Pacenote offers, checked against the code of version 2.0.2. How the parts work together is in [architecture.md](architecture.md).
 
 - [Command line](#command-line)
 - [Environment variables](#environment-variables)
@@ -96,6 +96,7 @@ Looks for AI programs on this computer, shows what it will do, and asks once. Wi
 - **Where Pacenote is started from.** The programs start it from where it is now, with full paths. If it came with `npx` or belongs to a project, they start it with `npx -y pacenote mcp`, because it may not stay in that place.
 - **Without a terminal** nobody can be asked, so `setup` only tells what it would do. With `--yes` it does it.
 - **After that,** close the programs completely and start them again.
+- **The browser.** If Lightpanda is missing, `setup` downloads it at the end, so that the first question of your AI does not have to wait for it. With `PACENOTE_ENGINE=chrome` it does not.
 
 We tried it on a Mac on December 31, 2026, with Claude Code 2.1.356, Codex 0.179.0, Gemini CLI 0.59.0 and opencode 1.18.31. The entries for Cursor, VS Code, Windsurf and Claude Desktop follow the documentation of these programs, but we did not try the programs themselves. Windows and Linux were only tried with made-up programs in the tests.
 
@@ -136,7 +137,7 @@ Files with ways and sign-ins can only be read by you. To remove a sign-in, delet
 
 ## MCP server
 
-`pacenote mcp` speaks the Model Context Protocol over standard input and output, in the versions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05. The browser starts with the first call, and starts again if it has ended. After an hour without a call it is closed. The pages are gone then, and the next answer tells the AI to begin again with `open`.
+`pacenote mcp` speaks the Model Context Protocol over standard input and output, in the versions 2025-11-25, 2025-06-18, 2025-03-26 and 2024-11-05. The browser starts with the first call, and starts again if it has ended. If it still has to be downloaded, a call waits 40 seconds for it at most. Then the answer says how much has arrived, and the download goes on. After an hour without a call it is closed. The pages are gone then, and the next answer tells the AI to begin again with `open`.
 
 ### `browse`
 
@@ -317,14 +318,14 @@ A `Job` is `{ task, o }`, and `o` are the `Options` of this task. `Many` is what
 
 | Function | What it does |
 |---|---|
-| `Browser::launch(Launch { browser, path, install, args, say, show, pages })` | starts Lightpanda or Chrome. If `browser` is `None` it is Lightpanda, or Chrome where Lightpanda does not start. `install: false` forbids the download. `pages` says how many pages may be open at once, 64 with Lightpanda if not set |
+| `Browser::launch(Launch { browser, path, install, patience, args, say, show, pages })` | starts Lightpanda or Chrome. If `browser` is `None` it is Lightpanda, or Chrome where Lightpanda does not start. `install: false` forbids the download. `patience` says how long to wait for it: after that the start fails, but the download goes on for the next one. `pages` says how many pages may be open at once, 64 with Lightpanda if not set |
 | `Browser::connect(url, kind)` | uses a browser that is already running, by its WebSocket address |
 | `browser.new_page(Open { state, before, after, plain, gate, sealed, agent })` | opens a page with cookies of its own. `plain: true` reads it the way other AI agents see it, without any guesses. `before` and `after` are scripts for every page, run before and after the reader. `gate` and `sealed` say [what may leave the page](#what-may-leave-a-page) |
 | `browser.close()` | ends the browser |
 | `browser.gone()` | true if a browser that was started here has ended |
 | `find_chrome()`, `find_lightpanda()` | the path of the browser, if there is one |
 | `has_lightpanda()` | is there a Lightpanda for this kind of computer? For Windows there is none |
-| `install_lightpanda(say)` | downloads Lightpanda, checks it, and returns its path |
+| `install_lightpanda(say)` | downloads Lightpanda, checks it, and returns its path. If the line breaks off or the program is stopped, the next call goes on from there |
 | `LIGHTPANDA_VERSION` | `"<!--=lightpanda-->1.0.11<!--/-->"` |
 
 | `Page` | What it does |
@@ -523,4 +524,5 @@ An MCP server of your own, without anything about browsers, is anything with the
 | `only`, `remove`, `print`, `yes`, `npx` | the same as on the command line. `only` is a list of names |
 | `say`, `ask` | where the messages go, and how the person is asked. Without `ask` and `yes` nothing is changed |
 | `example` | a sentence to try, shown at the end |
+| `browser` | downloads Lightpanda as well if it is missing |
 | `platform`, `home`, `env` | another computer, for tests |

@@ -3,7 +3,7 @@
   "name": "io.github.Danadev25L/pacenote",
   "title": "Pacenote",
   "description": "Lets an AI use websites for you and remembers the way",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "repository": {
     "url": "https://github.com/Danadev25L/pacenote",
     "source": "github"
@@ -12,7 +12,7 @@
     {
       "registryType": "npm",
       "identifier": "pacenote",
-      "version": "2.0.1",
+      "version": "2.0.2",
       "transport": {
         "type": "stdio"
       },

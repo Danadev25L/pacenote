@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.2
+
+Repairs for slow and shaky internet lines. Lightpanda is about 90 MB, and the first download could be a problem there.
+
+- **A download that breaks off goes on where it was.** Before, it began again from zero. What has arrived is kept, also if you stop the program. Several programs share one download.
+- **An AI does not wait for ever.** If the browser is not there yet, its first question gets an answer after 40 seconds: how much has arrived, and that it goes on by itself. Many AI programs stop a tool after a minute and then only show an error.
+- **`pacenote setup` downloads the browser as well**, so that the first question does not have to wait for it.
+- `pacenote install` shows how far it is.
+
 ## 2.0.1
 
 Repairs for sealed pages of the library, which must not send anything that the gate has not seen. The command and the MCP server work as before.
