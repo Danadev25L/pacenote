@@ -1,7 +1,5 @@
 # How Pacenote is built
 
-> This page still names the files of version 1, which was written in JavaScript. Version 2 is the same design in Rust, and most files have kept their name: `src/notes.js` is `src/notes.rs` now. The page is being rewritten.
-
 This page is for people who want to understand the code or change it. How to use Pacenote is in the [README](../README.md). The reasons behind the main decisions are in [decisions.md](decisions.md), and every function and option is in [api.md](api.md).
 
 ## The short version
@@ -15,7 +13,9 @@ You give Pacenote a task and an address. It opens the page, lists everything on 
 
 Then the way is saved. When a task of the same kind comes, Pacenote walks the way by itself. It asks the AI only where a choice has to be made, where it cannot find a control any more, or where the answer does not stand at its old place.
 
-Pacenote is one Node.js program without a build step. It has one dependency, the official SDK of Anthropic. The browser is a separate program that Pacenote starts and controls.
+Pacenote is one program, written in Rust. Only what runs inside a website is JavaScript, because a browser understands nothing else there. These few files are in `js/`, and they are built into the program. The browser is a separate program that Pacenote starts and controls.
+
+Version 1 was written in JavaScript and had the same design. The numbers on this page were measured with it. They still hold, because version 2 writes the same notes: for <!--=same.pages-->2,576<!--/--> recorded pages we compared <!--=same.notes-->10,301<!--/--> notes, and none was different.
 
 ## One step is one lap
 
@@ -41,95 +41,103 @@ Three things are easy to miss:
 - The AI sees the notes, not the page. If something is missing, it writes `find <words>` and gets other notes about the same page.
 - After every action the page is read again and compared with before. The AI is told what really happened, also when nothing happened.
 
-`session.js` drives the laps. There is no AI in that file. The agent inside Pacenote and the MCP server both use it, so both remember ways, and both have the same guard.
+`session.rs` drives the laps. There is no AI in that file. The agent inside Pacenote and the MCP server both use it, so both remember ways, and both have the same guard.
 
 ## Map of the repository
 
 | Folder | What is in it |
 |---|---|
-| `bin/` | The start file of the command `pacenote` |
 | `src/` | The program, one file for each job |
-| `types/` | Types for TypeScript. Not in the repository, `npm run types` makes them from the comments in the code |
-| `test/` | Tests that need no network and no real AI. `site.mjs` is a small website full of traps, `fake.mjs` plays the servers of the AI companies |
-| `bench/` | The measurements and the training of the small model, see [bench/README.md](https://github.com/Danadev25L/pacenote/tree/v1.0.0/bench) |
+| `js/` | What runs inside a website, and the script and the style of the replay |
+| `tests/` | Tests that need no network and no real AI. `site.rs` is a small website full of traps, `fake.rs` plays the servers of the AI companies |
+| `ship/` | Makes a release: builds the program for five kinds of computers, packs it and tries it |
 | `docs/` | These pages and their pictures. `make.mjs` draws the pictures and sets the PDF |
+
+The measurements and the training of the small model are in [`bench/` of version 1](https://github.com/Danadev25L/pacenote/tree/v1.0.0/bench).
 
 ### The page
 
 | File | What it does |
 |---|---|
-| `engine.js` | Finds, downloads, starts and stops the browser, and talks to it. A `Page` has its own connection and its own cookies. Knows when a page has come to rest |
-| `inpage.js` | The reader. Runs inside the page, before the scripts of the page. Gives every control and every text a number, and tells the hands where to press |
-| `plain.js` | A second reader, only for comparisons: the page as other AI agents see it today, line by line like the snapshot of Playwright |
-| `gaps.js` | Small things that Lightpanda does not have yet and that pages count on |
+| `engine.rs` | Talks to the browser. A `Page` has its own connection and its own cookies. Knows when a page has come to rest |
+| `engine/find.rs` | Finds a browser on this computer, or downloads Lightpanda |
+| `engine/start.rs` | Starts the browser, and makes sure that it never stays behind |
+| `engine/wire.rs` | The connection to the browser: our questions, its answers, and what happens in between |
+| `engine/gate.rs` | Asks about every request before it leaves the page. Pacenote does not use it itself, it is there for programs that use Pacenote as a library |
+| `js/inpage.js` | The reader. Runs inside the page, before the scripts of the page. Gives every control and every text a number, and tells the hands where to press |
+| `js/plain.js` | A second reader, only for comparisons: the page as other AI agents see it today, line by line like the snapshot of Playwright |
+| `js/gaps.js` | Small things that Lightpanda does not have yet and that pages count on |
+| `js/seal.js` | Closes the ways around the gate, such as new windows and messages to other tabs |
 
 ### The notes
 
 | File | What it does |
 |---|---|
-| `outline.js` | Finds out what belongs together: headings, rows of a list, parts such as the side bar |
-| `rank.js` | Collects facts about every control and turns them into a chance |
-| `model.js` | The learned weights for that. Written by `bench/train.mjs`, not by hand |
-| `notes.js` | Picks what fits into the budget and writes it down |
-| `read.js` | Finds the texts of a page that are about a question |
-| `compare.js` | Finds the cheapest, the newest or the largest row of a whole list |
-| `words.js` | Word stems, words that mean the same, typing mistakes, and an estimate of tokens |
-| `dates.js` | Dates in the forms that people, fields and addresses use |
-| `text.js` | Shortens texts |
+| `outline.rs` | Finds out what belongs together: headings, rows of a list, parts such as the side bar |
+| `rank.rs` | Collects facts about every control and turns them into a chance |
+| `model.rs` | The learned weights for that. They come from the training in version 1, not from a hand |
+| `notes.rs` | Picks what fits into the budget and writes it down |
+| `read.rs` | Finds the texts of a page that are about a question |
+| `read/excerpt.rs` | The same for a reader who sees nothing else of the page. For programs that use Pacenote as a library |
+| `compare.rs` | Finds the cheapest, the newest or the largest row of a whole list |
+| `words.rs` | Word stems, words that mean the same, typing mistakes, and an estimate of tokens |
+| `dates.rs` | Dates in the forms that people, fields and addresses use |
+| `js.rs` | Counts and cuts texts the way JavaScript does, so that everything version 1 has remembered still fits |
 
 ### Doing something
 
 | File | What it does |
 |---|---|
-| `say.js` | The commands: explains them to the AI and reads its answer |
-| `guard.js` | What may be done without a question, where the agent may go, and what the AI may see |
-| `act.js` | The hands. Carries out one command and finds out what really happened |
-| `seek.js` | From a quoted text to the thing on the page that is meant |
+| `say.rs` | The commands: explains them to the AI and reads its answer |
+| `guard.rs` | What may be done without a question, where the agent may go, and what the AI may see |
+| `act.rs` | The hands. Carries out one command and finds out what really happened |
+| `seek.rs` | From a quoted text to the thing on the page that is meant |
 
 ### Thinking
 
 | File | What it does |
 |---|---|
-| `agent.js` | The normal way and the known way of one task, the second look, and the learning at the end |
-| `session.js` | One visit to a website: page, guard, hands, history and memory together |
-| `prompt.js` | Everything the AI is told |
-| `ai.js` | One function `ask` for all AI providers, with prices |
+| `agent.rs` | The normal way and the known way of one task, the second look, and the learning at the end |
+| `session.rs` | One visit to a website: page, guard, hands, history and memory together |
+| `prompt.rs` | Everything the AI is told |
+| `ai.rs` | One function `ask` for all AI providers, with prices |
 
 ### Remembering
 
 | File | What it does |
 |---|---|
-| `trail.js` | The ways: writes them down, finds the right one for a task, finds a control again |
-| `place.js` | Where an answer stood, and how it is read there again without an AI |
-| `login.js` | Saved sign-ins |
-| `trace.js` | The replay: one HTML file that shows a whole run |
-| `export.js` | Turns a way into a Playwright script |
+| `trail.rs` | The ways: writes them down, finds the right one for a task, finds a control again |
+| `place.rs` | Where an answer stood, and how it is read there again without an AI |
+| `login.rs` | Saved sign-ins |
+| `trace.rs` | The replay: one HTML file that shows a whole run. Its script and its style are `js/replay.js` and `js/replay.css` |
+| `export.rs` | Turns a way into a Playwright script |
 
 ### Ways in
 
 | File | What it does |
 |---|---|
-| `cli.js` | The command `pacenote` |
-| `mcp.js` | The MCP server: its tools, and what each call sends back |
-| `protocol.js` | The messages of the Model Context Protocol. Knows nothing about browsers, so other tools can use it too |
-| `setup.js` | `pacenote setup`: connects Pacenote with the AI programs on this computer |
-| `batch.js` | Many tasks in one browser. The first one of each kind goes ahead and learns the way |
-| `adapt.js` | The notes for a page of Playwright or Puppeteer |
-| `index.js` | Everything that other programs can import |
+| `main.rs`, `cli.rs` | The command `pacenote` |
+| `args.rs`, `term.rs` | Read the options of a command, and talk to the person in front of the terminal |
+| `mcp.rs` | The MCP server: its tools, and what each call sends back |
+| `protocol.rs` | The messages of the Model Context Protocol. Knows nothing about browsers, so other tools can use it too |
+| `setup.rs` | `pacenote setup`: connects Pacenote with the AI programs on this computer |
+| `batch.rs` | Many tasks in one browser. The first one of each kind goes ahead and learns the way |
+| `lib.rs`, `types.rs` | The library for other Rust programs, and what the parts hand to each other |
+| `net.rs` | The certificates for our own connections: the download of the browser, and the questions to an AI |
 
 ## The data
 
-Five kinds of data go from part to part. All of them are plain JavaScript objects.
+Five kinds of data go from part to part. Their types are in `types.rs`, `trail.rs` and `trace.rs`. Here you see them as JSON, because that is how they are saved and sent.
 
 ### Snapshot
 
 The reader returns `{ url, title, ready, nodes, pictures, elements }`. `nodes` is a flat list in reading order. Every entry knows its parent, so the list is also a tree. These are four of the 305 entries of `books.toscrape.com`:
 
 ```json
-{ "k": "box", "p": 118, "r": "item" }
-{ "k": "heading", "p": 120, "i": 1000005, "y": 594, "l": 3, "n": "A Light in the ..." }
-{ "k": "control", "i": 4, "p": 13, "r": "link", "n": "Travel", "u": "/catalogue/category/books/travel_2/index.html", "b": [93, 260, 58, 20], "on": true }
-{ "k": "text", "p": 120, "t": "£51.77", "i": 1000006, "x": "price_color product_price", "y": 662 }
+{ "k": "control", "p": 13, "i": 4, "r": "link", "n": "Travel", "u": "/catalogue/category/books/travel_2/index.html", "b": [93, 260, 58, 20], "on": true }
+{ "k": "box", "p": 119, "r": "article" }
+{ "k": "heading", "p": 120, "i": 1000005, "n": "A Light in the ...", "l": 3, "y": 594 }
+{ "k": "text", "p": 120, "i": 1000006, "t": "£51.77", "x": "price_color product_price", "y": 662 }
 ```
 
 | Field | Meaning |
@@ -162,13 +170,13 @@ The last line of the notes names the parts of the page that were left out, for e
 
 ### Command
 
-The AI answers in plain lines. `parse` in `say.js` turns them into objects:
+The AI answers in plain lines. `parse` in `say.rs` turns them into commands:
 
-| Line | Object |
+| Line | Command |
 |---|---|
-| `click 4` | `{ verb: 'click', i: 4 }` |
-| `type 13 Lisbon +enter` | `{ verb: 'type', i: 13, value: 'Lisbon', enter: true }` |
-| `click "June 14"` | `{ verb: 'click', text: 'June 14' }` |
+| `click 4` | `{ "verb": "click", "i": 4 }` |
+| `type 13 Lisbon +enter` | `{ "verb": "type", "i": 13, "value": "Lisbon", "enter": true }` |
+| `click "June 14"` | `{ "verb": "click", "text": "June 14" }` |
 | `next: list of flights` | no command, but a hint for the notes of the next page |
 | `note: the price was £23.21` | no command, but something to keep for later pages |
 
@@ -191,7 +199,7 @@ A way is a task with blanks, and the steps for it. This one was learned from "Wh
 
 `print` describes the control of a step, like a fingerprint. A step can carry more signs: `choose` (a choice of that day, ask the AI again), `part` (depends on one of the values), `maybe` (a banner that only has to be closed if it is there), `slow` (this took a while the first time). If the task is a question, `at` describes where the answer stood.
 
-Ways are in `~/.pacenote/sites/<website>.json`, at most 200 for each website. Only you can read the files. A new version of a file replaces the old one in one move, and ways that another Pacenote has learned in the meantime are kept.
+Ways are in `~/.pacenote/sites/<website>.json`, at most 200 for each website. On macOS and Linux only you can read the files. A new version of a file replaces the old one in one move, and ways that another Pacenote has learned in the meantime are kept.
 
 ### Trace
 
@@ -220,7 +228,7 @@ flowchart TD
 
 Yellow means that an AI is asked.
 
-The rules behind this picture, all in `agent.js`:
+The rules behind this picture, all in `agent.rs`:
 
 - **Several commands in one answer are fine**, for example to fill in a form. Pacenote stops early if a command fails, if nothing happens, if a new page opens, or if a list pops up while typing. The AI then sees the page before it goes on. An Enter in the middle of a form is left out, because it would send the form too early.
 - **Stuck** means two failures in a row, or the same page with the same notes for the 4th time. The strong AI then takes over for 4 rounds. It works with the effort `medium` instead of `low`, and gets notes that are 1.8 times as long. If the same notes come more than 7 times, Pacenote gives up.
@@ -259,7 +267,7 @@ flowchart TD
 
 ### What is worth remembering
 
-`essence` in `trail.js` keeps only the steps that mattered. Steps that failed or did nothing are left out. So are dead ends with the way back, texts that were corrected later, and looking around before an address was opened by hand. A way that did not lead to the goal is forgotten the second time this happens.
+`essence` in `trail.rs` keeps only the steps that mattered. Steps that failed or did nothing are left out. So are dead ends with the way back, texts that were corrected later, and looking around before an address was opened by hand. A way that did not lead to the goal is forgotten the second time this happens.
 
 ### When the website has changed
 
@@ -268,9 +276,9 @@ flowchart TD
   <img alt="A way is healed. First the known way works, then a button has a new name and the AI finds it, and after that the new way works without an AI." src="img/heal-light.svg">
 </picture>
 
-This is a test of the project (`heals a route when the website has changed`). A shop calls its button "Into the basket" instead of "Add to cart". The step does not find its control, so the AI does this one step. After that the way is saved with the new button.
+This is a test of the project (`heals_a_route_when_the_website_has_changed`). A shop calls its button "Into the basket" instead of "Add to cart". The step does not find its control, so the AI does this one step. After that the way is saved with the new button.
 
-How does a step find its control? `spot` in `trail.js` compares the description with everything on the page and gives points:
+How does a step find its control? `spot` in `trail.rs` compares the description with everything on the page and gives points:
 
 | What is compared | Points |
 |---|---|
@@ -285,7 +293,7 @@ The best one needs at least 6.5 points and a lead of 0.4 points over the second.
 
 ### Reading an answer again
 
-If the task was a question, Pacenote also remembers where the answer stood (`place.js`). It keeps the label next to it, the heading above, and what the answer looks like: "£23.21" is a price, "9 April 1918" is a date. The next time it reads that place. It is careful, because a wrong answer is worse than a question to the AI:
+If the task was a question, Pacenote also remembers where the answer stood (`place.rs`). It keeps the label next to it, the heading above, and what the answer looks like: "£23.21" is a price, "9 April 1918" is a date. The next time it reads that place. It is careful, because a wrong answer is worse than a question to the AI:
 
 - If the answer stood in several places, all of them that are still there must agree.
 - A place counts only if a label explains it, or if everything around it looks as it did.
@@ -301,7 +309,7 @@ We tested this with <!--=places.questions-->249<!--/--> questions on <!--=places
   <img alt="From a page to its notes, with a real page. Every control gets a chance from a small model, and the most likely ones are written down. The chance of the link Travel is made of facts that are added up." src="img/notes-light.svg">
 </picture>
 
-A page of up to 1,200 tokens is shown whole. For a longer page, `notes.js` picks:
+A page of up to 1,200 tokens is shown whole. For a longer page, `notes.rs` picks:
 
 1. **What must not be missed:** messages, and the title of an open dialog.
 2. **The best matches, wherever they are.** They get a tenth of the space, because a task can be about row 41 of a long list.
@@ -313,7 +321,7 @@ A control brings the text that explains it: the heading above it and the name of
 
 ### The small model
 
-The chance comes from a linear model with <!--=weights-->59<!--/--> weights. For every control, `rank.js` collects facts. Most of them are 0 or 1, some are something in between: How much of the name is in the task? Is it new since the last action? Is it an empty field? Each fact is multiplied by its weight, and the products are added up. The sums of all controls are turned into chances that add up to 100 % (softmax). There is no AI in this and no network.
+The chance comes from a linear model with <!--=weights-->59<!--/--> weights. For every control, `rank.rs` collects facts. Most of them are 0 or 1, some are something in between: How much of the name is in the task? Is it new since the last action? Is it an empty field? Each fact is multiplied by its weight, and the products are added up. The sums of all controls are turned into chances that add up to 100 % (softmax). There is no AI in this and no network.
 
 Some of the strongest weights:
 
@@ -329,17 +337,17 @@ Some of the strongest weights:
 | It fits what the AI expects next (`next:`) | <!--=weight('nameInLook')-->+1.31<!--/--> |
 | It was useful on this website before | <!--=weight('known')-->+1.15<!--/--> |
 
-`bench/train.mjs` learned the weights from recorded steps of real people in [Mind2Web](https://huggingface.co/datasets/osunlp/Mind2Web). The 24 websites of the final exam were not used for that. On those websites, with <!--=cover.steps-->671<!--/--> steps, the control that the person used next was in the notes in <!--=cover[500]-->88.8<!--/--> % of the steps with 500 tokens, in <!--=cover[700]-->92.5<!--/--> % with 700 and in <!--=cover[1000]-->95.1<!--/--> % with 1,000.
+`bench/train.mjs` of version 1 learned the weights from recorded steps of real people in [Mind2Web](https://huggingface.co/datasets/osunlp/Mind2Web). The 24 websites of the final exam were not used for that. On those websites, with <!--=cover.steps-->671<!--/--> steps, the control that the person used next was in the notes in <!--=cover[500]-->88.8<!--/--> % of the steps with 500 tokens, in <!--=cover[700]-->92.5<!--/--> % with 700 and in <!--=cover[1000]-->95.1<!--/--> % with 1,000.
 
 ### Reading and comparing
 
-`read <question>` does not use this model. `read.js` cuts the text of the page into passages and returns those that fit the question best, together with their headings.
+`read <question>` does not use this model. `read.rs` cuts the text of the page into passages and returns those that fit the question best, together with their headings.
 
-If the question is about the cheapest, the newest or the largest, `compare.js` first compares all rows of the list and puts the result in front. AI models are bad at finding the lowest of 300 prices, and code is good at it.
+If the question is about the cheapest, the newest or the largest, `compare.rs` first compares all rows of the list and puts the result in front. AI models are bad at finding the lowest of 300 prices, and code is good at it.
 
 ## The reader
 
-`inpage.js` runs inside the page, before the scripts of the page. It has four jobs:
+`js/inpage.js` runs inside the page, before the scripts of the page. It has four jobs:
 
 - **List what is there.** Names are found the way a screen reader does it. It also goes into shadow DOM and into frames of the same website.
 - **Find what has no name.** Many pages have icons, switches and cards that only a person recognises. The reader looks at class names, at the mouse pointer, and at the scripts that listen for a click. What it finds that way is marked as a guess: `(cart?)`.
@@ -348,7 +356,7 @@ If the question is about the cheapest, the newest or the largest, `compare.js` f
 
 The page could notice this code and lie to it. That is why everything it returns is treated as text from a stranger.
 
-`plain.js` is another reader, for `browser.newPage({ plain: true })`. It makes no guesses and prints the page the way Playwright does, because many AI agents get it like that today. A test compares both line by line. Pacenote itself does not use it.
+`js/plain.js` is another reader, for pages that are opened with `Open { plain: true, .. }`. It makes no guesses and prints the page the way Playwright does, because many AI agents get it like that today. A test compares it line by line with what Playwright has written down for the same pages. Pacenote itself does not use it.
 
 ## When has a page come to rest?
 
@@ -358,12 +366,12 @@ Some pages never stop moving, for example because of a ticker. What has been mov
 
 ## The browser
 
-Pacenote talks to the browser through the Chrome DevTools Protocol, with the WebSocket that is built into Node.js. There is no Playwright and no Puppeteer in between.
+Pacenote talks to the browser through the Chrome DevTools Protocol, over one WebSocket. There is no Playwright and no Puppeteer in between.
 
 - **Lightpanda** is downloaded once, version <!--=lightpanda-->1.0.11<!--/-->, from its makers. The program checks the file against a fixed SHA-256 value and refuses any other file. On Linux it is the build that needs nothing from the system, so it runs on old and small distributions too.
 - **Chrome** is used with `--browser chrome`, and always for `pacenote login`, because Lightpanda has no window. It also steps in where Lightpanda does not start, unless Lightpanda was asked for by name.
 - **Each page** has its own connection and its own cookies. Lightpanda gets places for 64 pages, and page 65 waits until one is closed.
-- **No browser stays behind.** A small watcher waits on a pipe that only Pacenote holds open. If Pacenote disappears, for whatever reason, the pipe closes and the watcher ends the browser. We tried <!--=speed.endings-->12<!--/--> ways to end the program, and the browser was gone each time after <!--=span(speed.gone)-->5 to 80<!--/--> ms.
+- **No browser stays behind.** A small watcher waits on a pipe that only Pacenote holds open. If Pacenote disappears, for whatever reason, the pipe closes and the watcher ends the browser. With version 1 we tried <!--=speed.endings-->12<!--/--> ways to end the program, and the browser was gone each time after <!--=span(speed.gone)-->5 to 80<!--/--> ms. Version 2 has the same watcher. Windows has none: if Pacenote is killed there, Chrome may stay open.
 
 ## As an MCP server
 
@@ -387,7 +395,7 @@ sequenceDiagram
   P-->>A: The answer
 ```
 
-`protocol.js` speaks the Model Context Protocol over standard input and output, and `mcp.js` holds the tools. Here the AI is outside: Claude Code, Codex, Cursor or another program. `pacenote setup` connects them. Four things are different from the agent:
+`protocol.rs` speaks the Model Context Protocol over standard input and output, and `mcp.rs` holds the tools. Here the AI is outside: Claude Code, Codex, Cursor or another program. `pacenote setup` connects them. Four things are different from the agent:
 
 - **Everything stays in the context of the other AI until the end.** So the notes are shorter (700 tokens), and they are sent once. After an action the AI gets only what is new on the page.
 - **Nobody sits at a terminal.** If something needs a yes, Pacenote asks through the other program (`elicitation/create`). If that program cannot show questions, Pacenote refuses and tells the AI to talk to the person.

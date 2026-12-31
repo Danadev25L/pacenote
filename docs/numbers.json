@@ -1,5 +1,10 @@
 {
   "about": "All measured numbers of the pictures, the docs and the PDF. After a new measurement: change them here and run `node docs/make.mjs`. The example in the picture `notes` is not here, the script works it out itself.",
+  "same": {
+    "what": "Version 2 compared with version 1. The same recorded pages were given to both, and the notes had to be the same, letter for letter. All other numbers in this file were measured with version 1.",
+    "pages": 2576,
+    "notes": 10301
+  },
   "exam": {
     "what": "Mind2Web, the part that was kept away until the end. A step is right only if it is the same step the person took who recorded the task.",
     "steps": 402,
