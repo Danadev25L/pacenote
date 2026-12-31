@@ -560,10 +560,10 @@ fn one_entry_changes_in_a_text_and_everything_else_stays_to_the_last_space() {
     }
 }
 
-/// Runs the program itself. It sees nothing but the made-up computer.
+/// Runs the program itself. It sees nothing but the made-up computer, and that has no way to the internet.
 fn command(m: &Machine, args: &[&str]) -> (Option<i32>, String, String) {
     let mut c = std::process::Command::new(env!("CARGO_BIN_EXE_pacenote"));
-    let out = c.arg("setup").args(args).env_clear().envs(&m.env).output().unwrap();
+    let out = c.arg("setup").args(args).env_clear().envs(&m.env).env("HTTPS_PROXY", "http://127.0.0.1:9").output().unwrap();
     (out.status.code(), String::from_utf8(out.stdout).unwrap(), String::from_utf8(out.stderr).unwrap())
 }
 
@@ -581,7 +581,12 @@ fn the_command_line_setup_print_and_wrong_names() {
     matches(&print.1, codex);
     matches(&odd.2, r#""netscape" is not one of the programs"#);
     assert_eq!((m.all(), m.calls()), (before, vec![]));
-    assert_eq!(command(&m, &["--yes"]).0, Some(0));
+    let done = command(&m, &["--yes"]);
+    assert_eq!(done.0, Some(0));
+    matches(
+        &done.2,
+        r"(?s)Connected with Pacenote: .*\n\nIts browser comes now, .*\nDownload failed: .*\. Otherwise it comes with the first question\.\n$",
+    );
     let entry = &m.json(".cursor/mcp.json")["mcpServers"]["pacenote"];
     let ours = fs::canonicalize(env!("CARGO_BIN_EXE_pacenote")).unwrap();
     assert_eq!(fs::canonicalize(entry["command"].as_str().unwrap()).unwrap(), ours);

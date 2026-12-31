@@ -3,7 +3,7 @@
 //! A program that has a command for this gets called. The others keep a JSON file, and one entry goes in there:
 //! the rest of that file stays as it is, to the last space.
 
-use crate::engine::Say;
+use crate::engine::{Say, find_lightpanda, has_lightpanda, install_lightpanda};
 use crate::{Error, Result, js};
 use futures_util::future::BoxFuture;
 use indexmap::IndexMap;
@@ -44,6 +44,8 @@ pub struct Connect {
     pub yes: bool,
     /// The programs start it with npx in any case
     pub npx: bool,
+    /// Downloads Lightpanda as well if it is missing, so that the first question does not have to wait for it
+    pub browser: bool,
     /// Where the lines go. Not set: to stderr
     pub say: Option<Say>,
     pub ask: Option<Ask>,
@@ -144,6 +146,9 @@ pub async fn connect(o: Connect) -> Result<Connected> {
         }
     }
     c.tell_end(&found, &missing, &fresh);
+    if c.o.browser && found.iter().any(|p| matches!(p.state, State::Connected | State::Already)) {
+        c.fetch().await;
+    }
     let ok = !found.is_empty() && found.iter().all(|p| p.state != State::Failed);
     Ok(result(found, ok))
 }
@@ -557,6 +562,19 @@ impl Here {
         }
         if !missing.is_empty() {
             self.say(&format!("Not found: {}", names(&missing.iter().map(|row| row.title).collect::<Vec<_>>())));
+        }
+    }
+
+    /// The browser is large, and an AI does not wait long. So it comes now, and not with the first question.
+    async fn fetch(&self) {
+        let other = std::env::var("PACENOTE_ENGINE").is_ok_and(|kind| kind == "chrome");
+        if other || !has_lightpanda() || find_lightpanda().is_some() {
+            return;
+        }
+        self.say("\nIts browser comes now, so that the first question does not have to wait for it.");
+        match install_lightpanda(self.o.say.clone()).await {
+            Ok(_) => self.say("The browser is ready."),
+            Err(e) => self.say(&format!("{} Otherwise it comes with the first question.", e.text)),
         }
     }
 

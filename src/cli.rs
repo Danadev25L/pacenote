@@ -564,6 +564,7 @@ async fn setup(v: &Given) -> Result<i32, Fail> {
         remove: v.on("remove"),
         yes: v.on("yes"),
         npx: v.on("npx"),
+        browser: true,
         say: Some(say),
         ask: if person() { Some(Arc::new(|text| Box::pin(question(text)))) } else { None },
         example: "use pacenote to find the cheapest travel book on books.toscrape.com".to_string(),
