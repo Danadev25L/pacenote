@@ -1,0 +1,202 @@
+{
+  "about": "All measured numbers of the pictures, the docs and the PDF. After a new measurement: change them here and run `node docs/make.mjs`. The example in the picture `notes` is not here, the script works it out itself.",
+  "exam": {
+    "what": "Mind2Web, the part that was kept away until the end. A step is right only if it is the same step the person took who recorded the task.",
+    "steps": 402,
+    "sites": 24,
+    "model": "Claude Haiku 5.5",
+    "notes": {
+      "right": 202,
+      "tokens": 1666,
+      "median": 1521,
+      "written": 138,
+      "seconds": 2.8,
+      "cost": 0.24
+    },
+    "page": {
+      "right": 184,
+      "tokens": 14481,
+      "median": 12068,
+      "written": 71,
+      "seconds": 2.3,
+      "cost": 1.48
+    },
+    "quote": {
+      "right": 193,
+      "tokens": 14480,
+      "median": 12001,
+      "written": 105,
+      "seconds": 2.5,
+      "cost": 1.5
+    },
+    "search": {
+      "right": 88,
+      "tokens": 1839,
+      "median": 1656,
+      "written": 155,
+      "seconds": 6.5,
+      "cost": 0.26
+    },
+    "inFirstNotes": 97.3,
+    "against": {
+      "page": [
+        4.5,
+        -2.6,
+        11.6
+      ],
+      "quote": [
+        2.2,
+        -4.0,
+        8.6
+      ],
+      "search": [
+        28.4,
+        20.9,
+        35.9
+      ]
+    }
+  },
+  "mcp": {
+    "what": "The same tasks on real websites, done by Claude through an MCP server. Tokens are what the main AI had to read for one task.",
+    "tasks": 13,
+    "model": "Claude Sonnet 5.6",
+    "other": "Playwright MCP 0.0.88",
+    "playwright": {
+      "right": 13,
+      "tokens": 34366,
+      "written": 321,
+      "uses": 2.6,
+      "seconds": 9,
+      "cost": 0.0304
+    },
+    "first": {
+      "right": 13,
+      "tokens": 14519,
+      "written": 401,
+      "uses": 3.1,
+      "seconds": 10,
+      "cost": 0.0173
+    },
+    "second": {
+      "right": 13,
+      "tokens": 6152,
+      "written": 190,
+      "uses": 1.2,
+      "seconds": 7,
+      "cost": 0.0082
+    },
+    "handover": {
+      "right": 13,
+      "tokens": 3651,
+      "written": 187,
+      "uses": 1.0,
+      "seconds": 23,
+      "cost": 0.0095
+    },
+    "handoverSecond": {
+      "right": 13,
+      "tokens": 3653,
+      "written": 190,
+      "uses": 1.0,
+      "seconds": 26,
+      "cost": 0.0095
+    }
+  },
+  "live": {
+    "what": "Tasks on real websites, done by Pacenote alone.",
+    "tasks": 13,
+    "model": "Claude Haiku 5.5",
+    "first": {
+      "right": 13,
+      "seconds": 15.0,
+      "calls": 4.8,
+      "tokens": 12753,
+      "cost": 0.0016
+    },
+    "second": {
+      "right": 13,
+      "seconds": 3.6,
+      "calls": 0.7,
+      "tokens": 1868,
+      "cost": 0.0002,
+      "withoutAI": 6
+    }
+  },
+  "cover": {
+    "what": "How often the control that the person used next is in the notes of 500, 700 and 1,000 tokens. From `node bench/cover.mjs --part final --budgets 500,700,1000`, without an AI.",
+    "steps": 671,
+    "500": 88.8,
+    "700": 92.5,
+    "1000": 95.1
+  },
+  "places": {
+    "what": "Answers that are read again without an AI, where they stood last time. Websites that were not used to build it. Percent of the questions on the second and on the third page of the same kind.",
+    "sites": 23,
+    "pages": 69,
+    "questions": 249,
+    "second": "70.0",
+    "third": "83.7"
+  },
+  "speed": {
+    "what": "On one Mac, from the fastest to the slowest try. Times in milliseconds, memory in megabytes. `notes`: only choosing and writing the notes. `pages`: 50 empty pages opened at once, nothing is loaded in them. `gone`: until no browser is left after the program was ended.",
+    "notes": [
+      21,
+      30
+    ],
+    "pages": {
+      "lightpanda": [
+        22,
+        25
+      ],
+      "chrome": [
+        2400,
+        2500
+      ]
+    },
+    "start": [
+      51,
+      66
+    ],
+    "memory": {
+      "one": 36.6,
+      "eight": 160
+    },
+    "endings": 12,
+    "gone": [
+      5,
+      80
+    ]
+  },
+  "example": {
+    "what": "One of the live tasks, as it ran.",
+    "task": "In which year was the architect of the Sydney Opera House born?",
+    "day": "30 December 2026",
+    "first": {
+      "seconds": 16.7,
+      "calls": 5,
+      "tokens": 13944
+    },
+    "second": {
+      "seconds": 4.2,
+      "calls": 0,
+      "tokens": 0
+    },
+    "stops": [
+      {
+        "page": "Main page",
+        "shown": 81,
+        "of": 314
+      },
+      {
+        "page": "Search results",
+        "shown": 58,
+        "of": 108
+      },
+      {
+        "page": "Jørn Utzon",
+        "shown": 73,
+        "of": 846
+      }
+    ]
+  }
+}

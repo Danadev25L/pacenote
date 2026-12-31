@@ -1,0 +1,36 @@
+name: Something does not work
+description: A wrong result, an error, or a page that Pacenote does not understand
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please take out passwords, names and private addresses first. A replay (`--report`) contains the pages as the AI saw them.
+        For a security problem, use the tab **Security** and **Report a vulnerability** instead.
+  - type: textarea
+    id: did
+    attributes:
+      label: What did you do?
+      description: The whole command, or the shortest code that shows it.
+      placeholder: pacenote "What is the cheapest travel book?" --start books.toscrape.com
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: page
+    attributes:
+      label: Which page?
+      description: Its address. Even better is a small HTML page with the same problem.
+  - type: textarea
+    id: doctor
+    attributes:
+      label: What does `pacenote doctor` say?
+      description: It prints folder names. Take out your own name if it is in there.
+      render: text
+    validations:
+      required: true
