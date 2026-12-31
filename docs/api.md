@@ -355,7 +355,7 @@ In Chrome some things go around the gate, for example sockets. A page with `seal
 
 Two gaps are known. What goes through them does not ask the gate:
 
-- A click at a point can open a new window. This happens if there is a link with `target="_blank"` in a closed shadow root that stands in the HTML of the page (`shadowrootmode="closed"`).
+- A click can open a new window, or send a form into one. This happens if the click lands on a link or a form with `target="_blank"` in a closed shadow root that stands in the HTML of the page (`shadowrootmode="closed"`). Pacenote does not see what is in there.
 - Chrome sends reports about a page if the website asks for them with the header `Reporting-Endpoints`. They name the address of the page.
 
 ### `session` and `guard`
