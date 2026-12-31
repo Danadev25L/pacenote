@@ -51,6 +51,7 @@ Three things are easy to miss:
 | `js/` | What runs inside a website, and the script and the style of the replay |
 | `tests/` | Tests that need no network and no real AI. `site.rs` is a small website full of traps, `fake.rs` plays the servers of the AI companies |
 | `ship/` | Makes a release: builds the program for five kinds of computers, packs it and tries it |
+| `Formula/` | Tells Homebrew where the program is. `ship/` writes it |
 | `docs/` | These pages and their pictures. `make.mjs` draws the pictures and sets the PDF |
 
 The measurements and the training of the small model are in [`bench/` of version 1](https://github.com/Danadev25L/pacenote/tree/v1.0.0/bench).
