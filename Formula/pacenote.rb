@@ -3,27 +3,27 @@
 class Pacenote < Formula
   desc "Lets an AI use websites for you and remembers the way"
   homepage "https://github.com/Danadev25L/pacenote"
-  version "2.0.1"
+  version "2.0.2"
   license "MIT"
 
   on_macos do
     on_arm do
-      url "https://github.com/Danadev25L/pacenote/releases/download/v2.0.1/pacenote-2.0.1-aarch64-apple-darwin.tar.gz"
-      sha256 "3ce8330f9d15c50637b7e95f192c552786c15ec9faa42f769088ee3b4b75c943"
+      url "https://github.com/Danadev25L/pacenote/releases/download/v2.0.2/pacenote-2.0.2-aarch64-apple-darwin.tar.gz"
+      sha256 "97d178789521ab87c07acd9367cc7a3bd753a51a7eb52cb4ad8b07b88b40b4fd"
     end
     on_intel do
-      url "https://github.com/Danadev25L/pacenote/releases/download/v2.0.1/pacenote-2.0.1-x86_64-apple-darwin.tar.gz"
-      sha256 "1d40fd297d2acb8cf3627664df0e77d6e45e784ff551a0c59a15e953902bfc1b"
+      url "https://github.com/Danadev25L/pacenote/releases/download/v2.0.2/pacenote-2.0.2-x86_64-apple-darwin.tar.gz"
+      sha256 "904fc73043cbcf00d2a1a9a0ddf6a1ab1836d0759d93e76f7f33715faf92fc35"
     end
   end
   on_linux do
     on_arm do
-      url "https://github.com/Danadev25L/pacenote/releases/download/v2.0.1/pacenote-2.0.1-aarch64-unknown-linux-musl.tar.gz"
-      sha256 "4d0ba387aeb6b0d9b6bc83b418931e8caaa794420dfef8c3cdc9628006e40625"
+      url "https://github.com/Danadev25L/pacenote/releases/download/v2.0.2/pacenote-2.0.2-aarch64-unknown-linux-musl.tar.gz"
+      sha256 "2dce51cb8d68652ab1cda60be19025c96b3e559e0b51b9d58ca63637b65dcf9b"
     end
     on_intel do
-      url "https://github.com/Danadev25L/pacenote/releases/download/v2.0.1/pacenote-2.0.1-x86_64-unknown-linux-musl.tar.gz"
-      sha256 "eb750b1ea2845d23daabaacc6454d5b8de664a0d58ea876fcf36cadce03288d7"
+      url "https://github.com/Danadev25L/pacenote/releases/download/v2.0.2/pacenote-2.0.2-x86_64-unknown-linux-musl.tar.gz"
+      sha256 "ca5d7488658d44004a22e1c82cf55bea68ba4fd9b4848a7c131e4ef8a939e555"
     end
   end
 
