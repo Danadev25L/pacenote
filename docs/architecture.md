@@ -358,8 +358,8 @@ Some pages never stop moving, for example because of a ticker. What has been mov
 
 Pacenote talks to the browser through the Chrome DevTools Protocol, with the WebSocket that is built into Node.js. There is no Playwright and no Puppeteer in between.
 
-- **Lightpanda** is downloaded once, version <!--=lightpanda-->1.0.11<!--/-->, from its makers. The program checks the file against a fixed SHA-256 value and refuses any other file.
-- **Chrome** is used with `--browser chrome`, and always for `pacenote login`, because Lightpanda has no window.
+- **Lightpanda** is downloaded once, version <!--=lightpanda-->1.0.11<!--/-->, from its makers. The program checks the file against a fixed SHA-256 value and refuses any other file. On Linux it is the build that needs nothing from the system, so it runs on old and small distributions too.
+- **Chrome** is used with `--browser chrome`, and always for `pacenote login`, because Lightpanda has no window. It also steps in where Lightpanda does not start, unless Lightpanda was asked for by name.
 - **Each page** has its own connection and its own cookies. Lightpanda gets places for 64 pages, and page 65 waits until one is closed.
 - **No browser stays behind.** A small watcher waits on a pipe that only Pacenote holds open. If Pacenote disappears, for whatever reason, the pipe closes and the watcher ends the browser. We tried <!--=speed.endings-->12<!--/--> ways to end the program, and the browser was gone each time after <!--=span(speed.gone)-->5 to 80<!--/--> ms.
 

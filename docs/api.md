@@ -37,7 +37,7 @@ Put the task in quotes. Without them, a task that begins with a word such as `re
 | Option | Short | What it does | If not set |
 |---|---|---|---|
 | `--start <address>` | `-s` | where to begin | needed for a task |
-| `--browser <name>` | `-b` | `lightpanda` or `chrome` | `lightpanda` |
+| `--browser <name>` | `-b` | `lightpanda` or `chrome` | `lightpanda`, or `chrome` where that does not start |
 | `--show` | | shows the window, only with Chrome | off |
 | `--model <name>` | `-m` | the AI for normal steps | `claude-haiku-5-5` |
 | `--strong <name>` | | the AI for hard moments, or `none` | `claude-opus-5-6` |
@@ -293,7 +293,7 @@ It takes the options of `Agent`, and also `parallel` (4 if not set) and `done(re
 
 | Function | What it does |
 |---|---|
-| `Browser.launch({ browser, path, install, args, say, show, pages })` | starts Lightpanda or Chrome. `install: false` forbids the download, `pages` says how many pages may be open at once (64 with Lightpanda) |
+| `Browser.launch({ browser, path, install, args, say, show, pages })` | starts Lightpanda or Chrome. Without `browser` it is Lightpanda, or Chrome where Lightpanda does not start. `install: false` forbids the download, `pages` says how many pages may be open at once (64 with Lightpanda) |
 | `Browser.connect(url, kind?)` | uses a browser that is already running, by its WebSocket address |
 | `browser.newPage({ state, plain, before, after })` | opens a page with cookies of its own. `plain: true` reads it the way other AI agents see it, without any guesses. `before` and `after` are lists of scripts for every page, run before and after the reader |
 | `browser.close()` | ends the browser |
@@ -418,7 +418,7 @@ Your own AI is any object with such an `ask`. It has to return `text`, and for a
 | `talk(make, { input, output })` | connects an MCP server of your own with the program that has started it, until that program hangs up. `make(send)` returns the server |
 | `connect(options)` | what `pacenote setup` does, for any MCP server that is on npm. Returns `{ ok, programs }`, with `{ id, title, state, why, copy }` for each program that was found |
 
-The options of `serve` and `Server` are `engine`, `browser`, `budget`, `trails`, `only`, `secrets`, `yes`, `ai`, `strong`, `report`, `state` and `idle`. `state(address)` returns the saved sign-in for an address. `idle` says after how many milliseconds without a call the browser is closed, one hour if not set. The others mean the same as in the options of `Agent` and on the command line.
+The options of `serve` and `Server` are `engine`, `browser`, `budget`, `trails`, `only`, `secrets`, `yes`, `ai`, `strong`, `report`, `state`, `say` and `idle`. `state(address)` returns the saved sign-in for an address. `say(text)` gets news about the browser, such as its download. `idle` says after how many milliseconds without a call the browser is closed, one hour if not set. The others mean the same as in the options of `Agent` and on the command line.
 
 `Protocol` is the base for an MCP server of your own, without anything about browsers:
 

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { findChrome } from '../src/engine.js';
 import { fakeAI, numbers } from './fake.mjs';
 import { testSite } from './site.mjs';
 
@@ -75,6 +76,20 @@ test('gets along with one AI of your own, without Claude', async () => {
   assert.match(n.err, /Not done: I do not know how/);
   const none = await pacenote(['doctor'], '', { ...alone, PACENOTE_FAST_MODEL: '' });
   assert.match(none.out, /No AI yet/);
+});
+
+test('where Lightpanda does not start, doctor says why and Chrome does the work', async () => {
+  const bad = join(dir, 'lightpanda');
+  await writeFile(bad, '#!/bin/sh\necho "a library is too old" >&2\nexit 1\n');
+  await chmod(bad, 0o755);
+  const here = { PACENOTE_BROWSER: bad, PACENOTE_ENGINE: '' };
+  const [told, open, named] = await Promise.all([pacenote(['doctor'], '', { ...here, CHROME_PATH: process.execPath }), pacenote(['notes', site.url], '', here), pacenote(['notes', site.url, '--browser', 'lightpanda'], '', here)]);
+  assert.match(told.out, /✓ Lightpanda at .* does not start: a library is too old\n {2}So Chrome does the work/);
+  assert.match(open.err, findChrome() ? /did not start\. a library is too old\. Chrome is used instead\./ : /did not start\. a library is too old/);
+  assert.equal(open.code, findChrome() ? 0 : 1);
+  assert.match(open.out, findChrome() ? /555 0199/ : /^$/);
+  assert.deepEqual([named.code, named.out], [1, '']);
+  assert.match(named.err, /did not start\. a library is too old\s*$/);
 });
 
 test('learns, lists, exports and forgets a way', async () => {

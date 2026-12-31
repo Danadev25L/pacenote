@@ -66,8 +66,10 @@ To try it without installing, put `npx` in front: `npx pacenote install`, `npx p
 You need [Node.js](https://nodejs.org) 22 or newer on one of these:
 
 - macOS: 15.7.4 or newer with an Apple chip, 15.8.3 or newer with Intel
-- Linux: x86-64 or arm64
+- Linux: x86-64 or arm64, any distribution
 - Windows: inside WSL
+
+Where Lightpanda does not start, for example on an older macOS, Pacenote uses Chrome if it is installed. `pacenote doctor` tells you which one it is.
 
 ### Connect it to your AI
 

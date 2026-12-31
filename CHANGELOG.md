@@ -12,5 +12,5 @@ The first version.
 - **A JavaScript library** with types, also for pages of Playwright and Puppeteer.
 - **A guard.** Paying, deleting, sending, uploading files and changing who has access need a yes from a person. A file that the task names may be uploaded without a question. Passwords are placeholders for the AI. Texts that try to give orders are marked.
 - **A replay** of every run as one HTML file, and remembered ways as Playwright scripts.
-- **Browsers:** Lightpanda, which it downloads itself, or Chrome.
+- **Browsers:** Lightpanda, which it downloads itself, or Chrome. Where Lightpanda does not start, Chrome steps in.
 - **AI:** Claude through its API or the `claude` command. Also OpenAI, Google Gemini, OpenRouter, Ollama, and every server that speaks the OpenAI format.

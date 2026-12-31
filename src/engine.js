@@ -23,14 +23,15 @@ const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 export const LIGHTPANDA_VERSION = '1.0.11';
 
-/** Official release files and their SHA-256, so a changed download is refused. */
+/**
+ * Official release files and their SHA-256, so a changed download is refused. For Linux it is always the build that brings
+ * everything along. The other one is no faster and only starts on systems with glibc 2.38 or newer, so not on Debian 12, Ubuntu 22.04 or Alpine.
+ */
 const RELEASE = {
   'darwin-arm64': ['lightpanda-aarch64-macos', '0abcfce928daa82d7ff7235351abc5b3f4fe906f5ce7a87d3765cced1e01ca53'],
   'darwin-x64': ['lightpanda-x86_64-macos', '3e7f8263e25054db26b8c666ea1c6628aa077190686737d2474baaa47c33d340'],
-  'linux-x64': ['lightpanda-x86_64-linux', '8734662871929c56651670a4ce382d5a08e8aa701db5cff333fff8296a1ec120'],
-  'linux-arm64': ['lightpanda-aarch64-linux', '8b0f4797f8a9f90bcfa8e76b7bf05603395df282cd9fd171df0d522a792de43e'],
-  'linux-x64-musl': ['lightpanda-x86_64-linux-musl', '4ca13ed80b1c0d5b144405874e17561bc3fac99ed2d8d64458ebc2d591f2e42e'],
-  'linux-arm64-musl': ['lightpanda-aarch64-linux-musl', '268c9038ea8cdc0764a1fd55bbaa036bc22fed42722f7a948cfcaa3af4c9130b'],
+  'linux-x64': ['lightpanda-x86_64-linux-musl', '4ca13ed80b1c0d5b144405874e17561bc3fac99ed2d8d64458ebc2d591f2e42e'],
+  'linux-arm64': ['lightpanda-aarch64-linux-musl', '268c9038ea8cdc0764a1fd55bbaa036bc22fed42722f7a948cfcaa3af4c9130b'],
 };
 
 const cacheDir = () => join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'pacenote');
@@ -54,8 +55,7 @@ export function findChrome() {
 /** Downloads the official Lightpanda build for this computer and checks it. */
 export async function installLightpanda(say = () => {}) {
   if (existsSync(cached())) return cached();
-  const musl = process.platform === 'linux' && !process.report?.getReport?.().header?.glibcVersionRuntime;
-  const key = `${process.platform}-${process.arch}${musl ? '-musl' : ''}`;
+  const key = `${process.platform}-${process.arch}`;
   const file = RELEASE[key];
   if (!file) throw new Error(`Lightpanda has no build for ${key}. On Windows use WSL, or run with --browser chrome.`);
   const [name, sha] = file;
@@ -130,14 +130,22 @@ export class Browser {
   get gone() { const { child } = this; return Boolean(child) && (child.exitCode !== null || child.signalCode !== null); }
 
   /**
-   * Starts a browser of its own on a free local port.
+   * Starts a browser of its own on a free local port. If nobody asked for Lightpanda by name and it does not run on this computer, Chrome does the work, if there is one.
    * @param {{browser?: 'lightpanda'|'chrome', path?: string, install?: boolean, args?: string[], say?: (m: string) => void, show?: boolean, pages?: number}} [o]
    *   `pages`: how many may be open at once, 64 if not set. More than that wait until one is closed. (Lightpanda alone would stop at 16. Chrome has no limit unless you set one.)
    */
   static async launch(o = {}) {
-    const kind = o.browser || process.env.PACENOTE_ENGINE || 'lightpanda';
+    const kind = o.browser || process.env.PACENOTE_ENGINE;
     if (kind === 'chrome') return launchChrome(o);
-    if (kind !== 'lightpanda') throw new Error(`Unknown browser "${kind}". Use lightpanda or chrome.`);
+    if (kind && kind !== 'lightpanda') throw new Error(`Unknown browser "${kind}". Use lightpanda or chrome.`);
+    try { return await Browser.#lightpanda(o); } catch (e) {
+      if (kind || o.path || o.install === false || !findChrome()) throw e;
+      o.say?.(`${e.message.trim().replace(/[^.!?]$/, '$&.')} Chrome is used instead.`);
+      return launchChrome(o);
+    }
+  }
+
+  static async #lightpanda(o) {
     let path = o.path || findLightpanda();
     if (!path) { if (o.install === false) throw new Error('Lightpanda is not installed. Run: pacenote install'); path = await installLightpanda(o.say); }
     const port = await freePort();
@@ -149,7 +157,7 @@ export class Browser {
     for (let i = 0; ; i++) {
       try { (await Wire.open(url)).close(); break; } catch (e) { if (i > 100 || child.exitCode !== null) { await stop(); throw new Error(`Lightpanda did not start. ${log().slice(-400) || e.message}`); } await sleep(30); }
     }
-    return new Browser({ kind, url, stop, child, places });
+    return new Browser({ url, stop, child, places });
   }
 
   /** Uses a browser that is already running, such as a Lightpanda cloud address. */

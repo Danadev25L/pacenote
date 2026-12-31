@@ -140,6 +140,11 @@ test('drag, upload, late content, message boxes', async () => {
   assert.match((await go(`click ${go.id('Remove everything')}`)).say, /the page said: "Really remove everything\?" and was answered yes/);
 });
 
+test('waits for late content also if the click itself arrives late', async () => {
+  const go = await on('/busy');
+  assert.match((await go(`click ${go.id('Load prices')}`)).say, /Tea \$3/);
+});
+
 test('says so when nothing happens or something cannot be done', async () => {
   const go = await on('/zoo');
   const r = await go(`click ${go.id('Does nothing')}`);

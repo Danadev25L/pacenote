@@ -233,11 +233,13 @@ async function setup(only, v) {
 async function doctor() {
   let ok = true;
   const line = (good, text) => { if (!good) ok = false; console.log(`${good ? '✓' : '✕'} ${text}`); };
-  const lp = findLightpanda();
-  const v = lp && spawnSync(lp, ['version'], { encoding: 'utf8' }).stdout?.trim();
+  const [lp, chrome] = [findLightpanda(), findChrome()];
+  const run = lp && spawnSync(lp, ['version'], { encoding: 'utf8', timeout: 10000 });
+  const why = run && run.status !== 0 && (run.error?.message || run.stderr.trim().split('\n').pop() || `it ended with ${run.status ?? run.signal}`);
   line(Number(process.versions.node.split('.')[0]) >= 22, `Node ${process.versions.node}`);
-  line(lp, lp ? `Lightpanda ${v || ''} at ${lp}` : 'Lightpanda is not here yet. It comes with the first task, or now with: pacenote install');
-  console.log(`  Chrome ${findChrome() ? `at ${findChrome()}` : 'is not installed; only needed for `login` and `--browser chrome`'}`);
+  if (why) line(Boolean(chrome), `Lightpanda at ${lp} does not start: ${why.slice(0, 300)}${chrome ? '\n  So Chrome does the work' : ''}`);
+  else line(lp, lp ? `Lightpanda ${run.stdout.trim()} at ${lp}` : 'Lightpanda is not here yet. It comes with the first task, or now with: pacenote install');
+  console.log(`  Chrome ${chrome ? `at ${chrome}` : 'is not installed; only needed for `login` and `--browser chrome`'}`);
   if (!hasAI()) line(false, 'No AI yet. Sign in with `ant auth login`, or set ANTHROPIC_API_KEY, or install Claude Code, or use --model ollama:<name>');
   else { const t = Date.now(); try { const a = await makeAI(FAST).ask({ system: 'Answer with one word.', text: 'Say: ready' }); line(true, `${FAST} answers (${a.text.trim().slice(0, 20)}, ${Date.now() - t} ms)`); } catch (e) { line(false, `${FAST}: ${e.message}`); } }
   console.log(`  Memory: ${home()}`);
@@ -258,7 +260,7 @@ export async function main(argv) {
       case 'batch': return await many(rest[0], v);
       case 'notes': return await visit(rest[0], v, (snap, where) => { const n = notes(snap, { goal: rest.slice(1).join(' '), budget: number(v.budget, 'budget') }); return v.json ? JSON.stringify({ url: where.url, title: where.title, text: n.text, whole: n.whole, tokens: n.tokens, controls: n.controls, left: n.left }, null, 2) : `PAGE: ${where.title} (${where.url})${n.whole ? '' : ' (shortened)'}\n${n.text}${n.left ? `\nNot shown: ${n.left}` : ''}\n${dim(`${n.seen} of ${n.controls} controls, about ${n.tokens} tokens`)}`; });
       case 'read': if (!rest[1]) throw new Usage('What do you want to know? pacenote read <address> "<question>"'); return await visit(rest[0], v, (snap) => passages(snap, rest.slice(1).join(' '), number(v.budget, 'budget') || 800));
-      case 'mcp': { const { check, maxSteps, maxCost, allow, schema, engine, ...o } = options(v); await serve({ ...o, engine, yes: v.yes, report: v.report, state: v.login ? loadLogin : undefined }); return 0; }
+      case 'mcp': { const { check, maxSteps, maxCost, allow, schema, engine, ...o } = options(v); await serve({ ...o, engine, say, yes: v.yes, report: v.report, state: v.login ? loadLogin : undefined }); return 0; }
       case 'setup': return await setup(rest, v);
       case 'routes': return await routes(rest, v);
       case 'login': return await login(rest[0]);

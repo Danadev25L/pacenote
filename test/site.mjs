@@ -58,6 +58,11 @@ const PAGES = {
       window.log = log; for (const b of document.querySelectorAll('.shifty button')) for (const t of ['mousedown', 'click']) b.addEventListener(t, () => log(t + ' ' + b.textContent));
       let turns = 0; const renew = () => { $('again').innerHTML = '<button>Renew</button><i>' + (++turns) + '</i>'; $('again').firstChild.onclick = renew; }; renew();
     </script>`),
+  '/busy': page('Busy', `<h1>Busy</h1><button id="go">Load prices</button><p id="prices"></p><script>
+      const go = document.getElementById('go');
+      go.onmousedown = () => { const end = performance.now() + 250; while (performance.now() < end); };
+      go.onclick = () => { setTimeout(() => { document.getElementById('prices').textContent = 'Tea $3'; }, 400); };
+    </script>`),
   '/restless': page('Restless', `<h1>Never still</h1><div id="sky" style="position:relative;height:60px">${'<i style="position:absolute;width:4px;height:4px;background:red"></i>'.repeat(20)}</div>
     <p>Rate: <b id="rate">$50.00</b></p><button onclick="this.after(' pressed')">Press</button> <button id="write">Write</button><p id="answer"></p> <button id="count">Count</button> <b id="people">0</b> people
     <script>

@@ -44,6 +44,9 @@ export function pageScript() {
    */
   let marked = -1e9;
   const due = new Map();
+  /** An action counts from the moment the page hears of it. If the computer has much to do, that is long after `mark`. */
+  const begin = () => { marked = performance.now(); };
+  const heard = (e) => { if (e.isTrusted) begin(); };
   for (const [set, clear] of [['setTimeout', 'clearTimeout'], ['setInterval', 'clearInterval']]) {
     const [start, stop] = [window[set], window[clear]];
     Object.assign(window, {
@@ -78,6 +81,7 @@ export function pageScript() {
   function guard(w) {
     if (!w || guarded.has(w)) return;
     guarded.add(w);
+    for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick', 'keydown', 'input', 'change']) realAdd.call(w, t, heard, true);
     for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click', 'dblclick']) realAdd.call(w, t, onPress, true);
   }
   guard(window);
@@ -1005,6 +1009,7 @@ export function pageScript() {
   function poke(n) {
     const el = elementOf(n);
     aim = null;
+    begin();
     if (!el) return false;
     const o = { bubbles: true, cancelable: true, composed: true, view: window, button: 0 };
     for (const t of ['pointerover', 'mouseover', 'pointerdown', 'mousedown']) el.dispatchEvent(new (t.startsWith('pointer') && window.PointerEvent ? PointerEvent : MouseEvent)(t, o));
@@ -1024,7 +1029,7 @@ export function pageScript() {
 
   /** Gets ready for an action: forgets old timers and remembers what is aimed at. */
   function mark(n) {
-    marked = performance.now();
+    begin();
     due.clear();
     const el = n ? elementOf(n) : null;
     aim = el && { el, hit: null };
@@ -1098,6 +1103,7 @@ export function pageScript() {
       if (!e.dataTransfer) Object.defineProperty(e, 'dataTransfer', { value: data });
       return el.dispatchEvent(e);
     };
+    begin();
     send(from, 'dragstart'); send(to, 'dragenter');
     const taken = !send(to, 'dragover');
     send(to, 'drop'); send(from, 'dragend');
@@ -1114,6 +1120,7 @@ export function pageScript() {
       const set = Object.getOwnPropertyDescriptor(proto, 'value')?.set;
       if (set) set.call(el, text); else el.value = text;
     }
+    begin();
     el.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
     return read(n);
@@ -1142,6 +1149,7 @@ export function pageScript() {
     const hit = all.find((o) => label(o) === w) || all.find((o) => low(o.value) === w) || all.find((o) => bare(label(o)).join(' ') === words.join(' ')) || has[0] || all.find((o) => label(o).startsWith(w)) || all.find((o) => label(o).includes(w));
     if (!hit) return { error: `no option "${want}"`, options: all.slice(0, 40).map((o) => clean(o.label || o.textContent)) };
     hit.selected = true;
+    begin();
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
     return { value: clean(hit.label || hit.textContent) };

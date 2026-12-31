@@ -282,8 +282,8 @@ export class Server extends Protocol {
   #busy = 0; #clock;
 
   /**
-   * @param {{send: (message: object) => void, engine?: string, browser?: Browser, budget?: number, trails?: Trails|false, only?: string[], secrets?: object, yes?: boolean, ai?: any, strong?: any, report?: string, state?: (start: string) => object | undefined, idle?: number}} o
-   *   `idle`: after how many milliseconds without a call its own browser is closed, one hour if not set
+   * @param {{send: (message: object) => void, engine?: string, browser?: Browser, budget?: number, trails?: Trails|false, only?: string[], secrets?: object, yes?: boolean, ai?: any, strong?: any, report?: string, state?: (start: string) => object | undefined, say?: (text: string) => void, idle?: number}} o
+   *   `say`: gets news about the browser, `idle`: after how many milliseconds without a call its own browser is closed, one hour if not set
    */
   constructor(o) {
     super(o.send, ABOUT);
@@ -303,7 +303,7 @@ export class Server extends Protocol {
     const was = this.starting;
     const old = await was?.catch(() => null);
     if (old?.gone && this.starting === was) { this.starting = null; old.close().catch(() => {}); }
-    this.starting ??= this.o.browser ? Promise.resolve(this.o.browser) : Browser.launch({ browser: this.o.engine }).catch((e) => { this.starting = null; throw e; });
+    this.starting ??= this.o.browser ? Promise.resolve(this.o.browser) : Browser.launch({ browser: this.o.engine, say: this.o.say }).catch((e) => { this.starting = null; throw e; });
     return this.starting;
   }
 
