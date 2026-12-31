@@ -166,3 +166,10 @@
 <x-card role=button tabindex=0 aria-label="Next page" style="display:block;width:300px;height:200px"><template shadowrootmode=closed shadowrootdelegatesfocus><form method=post target=_blank action=/x/lockedform><button style="display:block;width:300px;height:200px">go</button></form></template></x-card>
 == lockedfield
 <x-card role=button aria-label="Next page" style="display:block;width:300px;height:200px"><template shadowrootmode=closed shadowrootdelegatesfocus><form method=post target=_blank action=/x/lockedfield><input name=a value=1></form></template></x-card>
+== menus
+<style>.t{display:block;width:120px;height:30px;overflow:hidden}</style><p id=out>closed</p><script>const say=(t)=>{out.textContent=t}</script>
+<svg id=s role=button aria-label=Colours class=t width=120 height=30><rect width=120 height=30 /></svg><script>s.addEventListener('click',()=>say('red, blue'))</script>
+<div role=button aria-label=Sizes tabindex=0 class=t><b class=t onclick="say('small, large')">S, L</b></div>
+<button aria-label=Help class=t onclick="say('write to us')"><svg width=100 height=20><path d="M0 0h100v20H0z" /></svg></button>
+<div role=button aria-label=Language tabindex=0 class=t onmouseenter="say('dutch, french')">EN</div>
+<div role=button aria-label=Row tabindex=0 class=t ondblclick="say('opened')">Row</div>

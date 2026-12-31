@@ -1006,19 +1006,30 @@ function pageScript() {
     for (const t of ['pointerover', 'mouseover', 'pointerenter', 'mouseenter', 'pointermove', 'mousemove']) el?.dispatchEvent(new (t.startsWith('pointer') && window.PointerEvent ? PointerEvent : MouseEvent)(t, { bubbles: !t.endsWith('enter'), cancelable: true, composed: true, view: window }));
   }
 
-  /** A click made by script, with every event a real click would send. `twice`: a double click */
-  function poke(n, twice) {
+  /**
+   * A click made by script, with every event a real click would send. `twice`: a double click.
+   * `inner`: on the innermost part in its middle, as with a mouse. A script gets no further than to the outside of a locked part.
+   */
+  function poke(n, twice, inner) {
     const el = elementOf(n);
     aim = null;
     begin();
     if (!el) return false;
+    let at = el;
+    if (inner) {
+      const r = el.getBoundingClientRect();
+      at = el.ownerDocument.elementFromPoint?.(r.x + r.width / 2, r.y + r.height / 2);
+      if (!at || !el.contains(at)) at = el;
+      while (at !== el && !at.click) at = at.parentElement;
+    }
     const o = { bubbles: true, cancelable: true, composed: true, view: window, button: 0 };
-    const tell = (...types) => { for (const t of types) el.dispatchEvent(new (t.startsWith('pointer') && window.PointerEvent ? PointerEvent : MouseEvent)(t, o)); };
+    const tell = (...types) => { for (const t of types) at.dispatchEvent(new (t.startsWith('pointer') && window.PointerEvent ? PointerEvent : MouseEvent)(t, o)); };
     for (let k = 0; k < (twice ? 2 : 1); k++) {
       tell('pointerover', 'mouseover', 'pointerdown', 'mousedown');
       el.focus?.();
       tell('pointerup', 'mouseup');
-      el.click?.();
+      // The parts of a picture have no `click()`.
+      if (at.click) at.click(); else tell('click');
     }
     if (twice) tell('dblclick');
     return true;

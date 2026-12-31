@@ -206,6 +206,26 @@ fn nothing_leaves_a_sealed_page_that_the_gate_has_not_seen() {
     });
 }
 
+/// In a sealed page the hands press by script. That has to open the same things as a mouse.
+#[test]
+fn a_sealed_page_opens_what_a_mouse_would_open() {
+    site::run(async {
+        let (site, browser) = (Site::start().await, site::browser().await);
+        let open = Open { gate: site.gate(&Log::default(), |_| Word::Go), sealed: true, ..Default::default() };
+        let hands = Hands::new(browser.new_page(open).await.expect("a page"), None);
+        hands.page.goto_within(&site.url("/way?menus"), 1500).await.expect("the page");
+        for (name, says) in [("Colours", "red"), ("Sizes", "small"), ("Help", "write"), ("Language", "dutch"), ("Row", "opened")] {
+            let snap = hands.look().await.expect("a look");
+            let cmd = format!("{} \"{name}\"", if name == "Row" { "double click" } else { "click" });
+            let done = hands.act(&parse(&cmd).cmds[0], &snap, Aid::default()).await.expect(name);
+            assert!(done.ok, "{name}: {}", done.say);
+            let seen = hands.page.eval("out.textContent").await.expect("the text").to_string();
+            assert!(seen.contains(says), "{name} did not open: {seen}");
+        }
+        hands.page.close().await;
+    });
+}
+
 /// Our own hands press the thing that the reader has found. Under the mouse there would be a link or a form that is locked inside of
 /// it, and the window which that opens has no gate.
 #[test]

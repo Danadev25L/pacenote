@@ -615,7 +615,10 @@ impl Hands {
         // In a sealed page the thing itself is pressed, and not what lies under the mouse: that may be a locked part of the
         // thing, and a link in there could open a window that nobody watches.
         if page.sealed() || !at.covered.is_empty() {
-            page.call("poke", json!([node.i, double])).await?;
+            if at.covered.is_empty() {
+                page.point_at(at.x, at.y).await?;
+            }
+            page.call("poke", json!([node.i, double, page.sealed()])).await?;
             return did();
         }
         // Under the mouse things can move: a row shows its delete button, and everything else makes room.
