@@ -107,6 +107,9 @@ thead, tbody tr:first-child { break-after: avoid }
 tbody tr:last-child:not(:first-child) { break-before: avoid }
 td:first-child code { font-weight: 600 }
 td.few { white-space: nowrap }
+/* So that this chapter does not end with two lines on a page of their own. */
+#safe td:first-child { min-width: 39mm }
+#safe li { margin-top: 1mm; margin-bottom: 1mm }
 h2 code, h3 code, h4 code, th code { font: inherit }
 figure { break-inside: avoid; margin: 5mm 0 }
 figure.map { margin: 6mm -${RIGHT}mm 7mm -${LEFT}mm }

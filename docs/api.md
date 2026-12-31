@@ -229,7 +229,8 @@ use pacenote::agent::{Options, run};
 #[tokio::main]
 async fn main() -> pacenote::Result<()> {
     let start = "https://books.toscrape.com".into();
-    let done = run("What is the cheapest travel book?", Options { start, ..Options::default() }).await?;
+    let options = Options { start, ..Options::default() };
+    let done = run("What is the cheapest travel book?", options).await?;
     println!("{}", done.answer);
     Ok(())
 }
@@ -374,7 +375,12 @@ async fn main() -> pacenote::Result<()> {
     let page = browser.new_page(Open::default()).await?;
     page.goto(start).await?;
 
-    let rules = Rules { start: start.into(), goal: goal.into(), allow: Allow::None, ..Rules::default() };
+    let rules = Rules {
+        start: start.into(),
+        goal: goal.into(),
+        allow: Allow::None,
+        ..Rules::default()
+    };
     let mut session = Session::new(page, Visit {
         goal: goal.into(),
         guard: Arc::new(Guard::new(rules)),
