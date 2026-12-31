@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.0.1
+
+Repairs for sealed pages of the library, which must not send anything that the gate has not seen. The command and the MCP server work as before.
+
+- **A page that is being closed sends nothing any more.** In Chrome the gate went down a moment before the page did, and a page that was still loading could send something in that moment. Now its scripts and workers end first.
+- **Closed shadow roots open no windows.** If such a part stood in the HTML of the page itself, a link or a form in it could open a new window without a gate. Now `Session` presses the thing it has found itself, instead of whatever lies under the mouse, and the scripts of the page cannot do it either.
+- **Chrome loads no pages ahead.** With `<link rel="prerender">` a page could let Chrome open an address in a hidden page without a gate.
+- **Chrome sends no reports** about a page to its website (`Reporting-Endpoints`, `Report-To`, `NEL`).
+- `guard::Secret` does not print the password with `{:?}`.
+
 ## 2.0.0
 
 Pacenote is written in Rust now. For people who use the command or the MCP server, almost nothing changes: the commands, the options, the files in `~/.pacenote` and the notes are the same.

@@ -1,6 +1,6 @@
 # Functions, options and commands
 
-Everything that Pacenote offers, checked against the code of version 2.0.0. How the parts work together is in [architecture.md](architecture.md).
+Everything that Pacenote offers, checked against the code of version 2.0.1. How the parts work together is in [architecture.md](architecture.md).
 
 - [Command line](#command-line)
 - [Environment variables](#environment-variables)
@@ -343,7 +343,7 @@ A `Job` is `{ task, o }`, and `o` are the `Options` of this task. `Many` is what
 | `status()`, `header(name)`, `requests()`, `errors()`, `visited()` | what the page has done so far: its HTTP status and headers, the last 200 requests and 50 errors of its scripts, all addresses it was on |
 | `send(method, params)` | any message of the Chrome DevTools Protocol |
 | `halt(why)` | ends everything that waits for this page. `halt("")` lets it go on |
-| `close()`, `closed()` | a page is also closed when its last handle is dropped |
+| `close()`, `closed()` | a page is also closed when its last handle is dropped. A page with a gate is emptied first, so that nothing leaves in its last moment. This takes about a tenth of a second, and never more than 5 seconds |
 
 These functions of `Page` do not ask the guard. For an agent of your own, use a `Session`.
 
@@ -353,10 +353,10 @@ A `gate` is asked about every request before it leaves your computer, also about
 
 In Chrome some things go around the gate, for example sockets. A page with `sealed: true` does not have them: it opens no sockets and no windows, and no files arrive. In Lightpanda such a page has no frames either.
 
-Two gaps are known. What goes through them does not ask the gate:
+In two cases something can still leave without asking the gate:
 
-- A click can open a new window, or send a form into one. This happens if the click lands on a link or a form with `target="_blank"` in a closed shadow root that stands in the HTML of the page (`shadowrootmode="closed"`). Pacenote does not see what is in there.
-- Chrome sends reports about a page if the website asks for them with the header `Reporting-Endpoints`. They name the address of the page.
+- **You press with the mouse at a point yourself,** with `click_at`, `click_with` or `drag`. If a link or a form with `target="_blank"` lies there, in a closed shadow root that stands in the HTML of the page (`shadowrootmode="closed"`), it opens a window without a gate. A `Session` presses the thing itself, so with a `Session` this does not happen.
+- **You use a Chrome that somebody else has started,** with `Browser::connect`. It sends reports about a page if the website asks for them with the header `Reporting-Endpoints`, and it loads a page ahead if a `<link rel="prerender">` names one. The Chrome that Pacenote starts does neither.
 
 ### `session` and `guard`
 
