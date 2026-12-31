@@ -4,7 +4,7 @@ import { name } from './name.mjs';
 
 const { head, label, mono, code, body, strong } = fonts;
 
-/** The colours come from the replay report of the tool (src/trace.js). By day the ground is the yellow of its marker. */
+/** The colours come from the replay report of the tool (js/replay.css). By day the ground is the yellow of its marker. */
 export const THEMES = {
   light: { ground: '#dfe5e8', ink: '#11171b', soft: '#55626b', road: '#171c1f', paint: '#ffe04a', other: '#74838c', edge: '#b4c0c7', pad: '#f7f9fa', mark: '#ffe04a', onMark: '#11171b', finish: '#fff', bad: '#b32600', good: '#0b6b3a', sign: { ground: '#ffe04a', road: '#171c1f', paint: '#ffe04a', ink: '#11171b', soft: '#4d4410' } },
   dark: { ground: '#0e1418', ink: '#e3e9ed', soft: '#92a0aa', road: '#ffe04a', paint: '#0e1418', other: '#5f6d77', edge: '#2b363e', pad: '#1a242a', mark: '#ffe04a', onMark: '#11171b', finish: '#0e1418', bad: '#ff8a66', good: '#6fd39b', sign: { ground: '#0e1418', road: '#ffe04a', paint: '#0e1418', ink: '#e3e9ed', soft: '#92a0aa' } },

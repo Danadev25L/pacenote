@@ -1,5 +1,5 @@
 {
-  "about": "All measured numbers of the pictures, the docs and the PDF. After a new measurement: change them here and run `node docs/make.mjs`. The example in the picture `notes` is not here, the script works it out itself.",
+  "about": "All measured numbers of the pictures, the docs and the PDF. After a new measurement: change them here and run `node docs/make.mjs`. The numbers of the picture `notes` are in `make/example.json`, worked out by Pacenote itself: `make/example.rs` tells how.",
   "same": {
     "what": "Version 2 compared with version 1. The same recorded pages were given to both, and the notes had to be the same, letter for letter. All other numbers in this file were measured with version 1, except `speed.waiting.two`.",
     "pages": 2576,

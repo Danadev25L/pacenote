@@ -7,37 +7,31 @@
  *   node docs/make.mjs pdf     only the PDF
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { Browser } from '../src/engine.js';
+import { chrome } from './make/chrome.mjs';
 import { heal, notes, parts, trust } from './make/diagrams.mjs';
 import { book } from './make/pdf.mjs';
 import { banner, how, numbers, social } from './make/pictures.mjs';
+import { version } from './make/rust.mjs';
 import { doubts, problems, refresh } from './make/texts.mjs';
 
 const here = (p) => new URL(p, import.meta.url);
-const read = (p) => JSON.parse(readFileSync(here(p), 'utf8'));
-const n = read('numbers.json');
+const n = JSON.parse(readFileSync(here('numbers.json'), 'utf8'));
 const what = process.argv[2] ?? 'all';
 if (!['all', 'img', 'text', 'pdf'].includes(what)) { console.error('Use: node docs/make.mjs [img | text | pdf]'); process.exit(2); }
 const wants = (x) => what === 'all' || what === x;
 const write = (p, data) => { writeFileSync(here(p), data); console.log(`docs/${p}`); };
 
-let browser;
-/** A page of Chrome, for what only a browser can do. */
-async function blank() {
-  browser ??= await Browser.launch({ browser: 'chrome' });
-  const page = await browser.newPage();
-  const { frameTree } = await page.send('Page.getFrameTree');
-  return { page, show: (html) => page.send('Page.setDocumentContent', { frameId: frameTree.frame.id, html }) };
-}
+let page;
 
 try {
   if (wants('img')) {
     mkdirSync(here('img/'), { recursive: true });
     for (const [name, draw] of Object.entries({ banner, how, numbers, parts, heal, trust, notes })) for (const theme of ['light', 'dark']) write(`img/${name}-${theme}.svg`, String(draw(theme, n)));
-    const { page, show } = await blank();
+    page ??= await chrome();
     await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 640, deviceScaleFactor: 1, mobile: false });
-    await show(`<body style="margin:0">${social(n)}`);
-    write('img/social.png', await page.screenshot());
+    await page.show(`<body style="margin:0">${social(n)}`);
+    write('img/social.png', Buffer.from((await page.send('Page.captureScreenshot', { format: 'png' })).data, 'base64'));
+    await page.send('Emulation.clearDeviceMetricsOverride');
   }
   if (wants('text')) {
     for (const file of refresh(n)) console.log(`${file} has new numbers`);
@@ -46,10 +40,10 @@ try {
     if (wrong.length) throw new Error(wrong.join('\n'));
   }
   if (wants('pdf')) {
-    const { page, show } = await blank();
-    write('pacenote.pdf', (await book(page, show, n, read('../package.json').version)).pdf);
+    page ??= await chrome();
+    write('pacenote.pdf', await book(page, n, version));
   }
 } catch (e) {
   console.error(e.message);
   process.exitCode = 1;
-} finally { await browser?.close(); }
+} finally { await page?.close(); }

@@ -55,17 +55,17 @@ export function parts(theme) {
   s.text('Only the AI on the right is somewhere else. Everything else runs on your computer.', 48, 62, { size: 30, fill: c.soft });
 
   const above = top - 116;
-  part(s, c, 96, above, 'Page', 'engine.js', ['Lightpanda or Chrome', 'opens it and waits', 'until it is calm.']);
-  part(s, c, 318, above, 'Reader', 'inpage.js', ['Runs inside the page.', 'Lists all controls and texts', 'and gives them numbers.']);
-  part(s, c, 606, above, 'Guard', 'guard.js', ['Takes secrets out.', 'Marks text that tries', 'to give orders.']);
-  part(s, c, 926, above, 'Notes', 'rank.js, notes.js', ['A small model picks what', 'matters for the task.', 'About 1,000 tokens.']);
+  part(s, c, 96, above, 'Page', 'engine.rs', ['Lightpanda or Chrome', 'opens it and waits', 'until it is calm.']);
+  part(s, c, 318, above, 'Reader', 'js/inpage.js', ['Runs inside the page.', 'Lists all controls and texts', 'and gives them numbers.']);
+  part(s, c, 606, above, 'Guard', 'guard.rs', ['Takes secrets out.', 'Marks text that tries', 'to give orders.']);
+  part(s, c, 926, above, 'Notes', 'rank.rs, notes.rs', ['A small model picks what', 'matters for the task.', 'About 1,000 tokens.']);
   const below = low + 64;
-  part(s, c, 926, below, 'Commands', 'say.js', ['One short line each,', 'such as: click 4']);
-  part(s, c, 574, below, 'Guard', 'guard.js', ['Is this allowed? Paying,', 'deleting, sending and', 'uploads need your yes.']);
-  part(s, c, 262, below, 'Hands', 'act.js, seek.js', ['Press and type as a person', 'would, and find out what', 'really happened.']);
+  part(s, c, 926, below, 'Commands', 'say.rs', ['One short line each,', 'such as: click 4']);
+  part(s, c, 574, below, 'Guard', 'guard.rs', ['Is this allowed? Paying,', 'deleting, sending and', 'uploads need your yes.']);
+  part(s, c, 262, below, 'Hands', 'act.rs, seek.rs', ['Press and type as a person', 'would, and find out what', 'really happened.']);
 
   // The AI is the only part that is somewhere else, so it gets the marker.
-  ai(s, c, 1026, 318, 206, 'ai.js, prompt.js', ['Reads the notes and', 'says what to do next.']);
+  ai(s, c, 1026, 318, 206, 'ai.rs, prompt.rs', ['Reads the notes and', 'says what to do next.']);
 
   // What travels on the road is painted on it. The lower half runs to the left, but is written to the right.
   const x0 = left + r;
@@ -80,12 +80,12 @@ export function parts(theme) {
   const [cx, cy] = cut.after(cut.length / 2);
   s.add(`<path d="M${num(cx)} ${num(cy - 36)}v72" stroke="${c.road}" stroke-width="9"/><g transform="translate(${num(cx)} ${num(cy)})rotate(90)scale(1.1)">${car()}</g>`);
 
-  part(s, c, 126, 340, 'One visit', 'session.js', ['Drives the laps and writes down', 'what was done, for the memory', 'and for the replay.']);
-  part(s, c, 450, 340, 'The known way', 'trail.js, place.js', ['The second time the steps come from', 'the memory, and no AI is asked. The', 'guard looks at them all the same.']);
+  part(s, c, 126, 340, 'One visit', 'session.rs', ['Drives the laps and writes down', 'what was done, for the memory', 'and for the replay.']);
+  part(s, c, 450, 340, 'The known way', 'trail.rs, place.rs', ['The second time the steps come from', 'the memory, and no AI is asked. The', 'guard looks at them all the same.']);
   return s;
 }
 
-/** The case is a test of the project: `heals a route when the website has changed` in test/agent.test.mjs. */
+/** The case is a test of the project: `heals_a_route_when_the_website_has_changed` in tests/agent.rs. */
 export function heal(theme) {
   const c = colors(theme);
   const [W, H, WIDE] = [1280, 676, 42];
@@ -156,7 +156,7 @@ export function trust(theme) {
   const post = 640;
   s.add(`<rect x="${post - 58}" y="${top - 34}" width="116" height="${low - top + 68}" rx="6" fill="${c.mark}" stroke="${c.pad}" stroke-width="8" paint-order="stroke"/>`);
   s.text('Guard', post, (top + low) / 2 + 4, { font: head, size: 34, fill: c.onMark, anchor: 0.5 });
-  s.text('guard.js', post, (top + low) / 2 + 26, { font: mono, size: 15.5, fill: '#4d4410', anchor: 0.5 });
+  s.text('guard.rs', post, (top + low) / 2 + 26, { font: mono, size: 15.5, fill: '#4d4410', anchor: 0.5 });
   s.text('secrets out', post, top + 6, { font: body, size: 18, fill: c.onMark, anchor: 0.5 });
   s.text('allowed?', post, low + 6, { font: body, size: 18, fill: c.onMark, anchor: 0.5 });
 

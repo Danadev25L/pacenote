@@ -81,6 +81,6 @@ export function inline(text, link = (x) => x) {
 
 /** Every line of code is a line of its own, so that long ones can be broken and still be told apart. Comments are softer. */
 export function code(text, lang) {
-  const comment = { js: /(^|\s)\/\/ .*$/, bash: /(^|\s)# .*$/ }[lang];
+  const comment = { rust: /(^|\s)\/\/ .*$/, bash: /(^|\s)# .*$/ }[lang];
   return `<pre>${text.split('\n').map((l) => { const at = comment ? l.search(comment) : -1; return `<span>${at < 0 ? esc(l) || ' ' : `${esc(l.slice(0, at))}<i>${esc(l.slice(at))}</i>`}</span>`; }).join('')}</pre>`;
 }

@@ -1,0 +1,709 @@
+{
+  "task": "What is the cheapest travel book, and what does it cost?",
+  "name": "Travel",
+  "tokens": 2015,
+  "notes": 861,
+  "seen": 49,
+  "text": "top bar: [1] Books to Scrape\n[2] Home\nside: [3] Books · [4] Travel · [5] Mystery · [8] Classics · [10] Romance · [11] Womens Fiction · [12] Fiction · [14] Religion · [15] Nonfiction · [16] Music · [17] Default · [18] Science Fiction · [19] Sports and Games · [20] Add a comment · [21] Fantasy · [22] New Adult · [23] Young Adult · [24] Science · [25] Poetry · [26] Paranormal · [27] Art · [28] Psychology · [30] Parenting\n# All products\nWarning! This is a demo website for web scraping purposes. Prices and ratings here were randomly assigned and have no real meaning.\n- [54] A Light in the Attic\n# A Light in the ...\n- [55] A Light in the ... · £51.77\nform: [56] button Add to basket\n- [57] Tipping the Velvet\n# Tipping the Velvet\n- [58] Tipping the Velvet · £53.74\nform: [59] button Add to basket\n- [60] Soumission\n# Soumission\n- [61] Soumission · £50.10\nform: [62] button Add to basket\n- [63] Sharp Objects\n# Sharp Objects\n- [64] Sharp Objects · £47.82\nform: [65] button Add to basket\n# Sapiens: A Brief History ...\n- £54.23\nform: [68] button Add to basket\n# The Requiem Red\n- £22.65\nform: [71] button Add to basket\n# The Dirty Little Secrets ...\n- £33.34\nform: [74] button Add to basket\n# The Coming Woman: A ...\n- £17.93\nform: [77] button Add to basket\n# The Boys in the ...\n- £22.60\nform: [80] button Add to basket\n# The Black Maria\n- £52.15\nform: [83] button Add to basket\n# Starving Hearts (Triangular Trade ...\n- £13.99\nform: [86] button Add to basket\n# Shakespeare's Sonnets\n- £20.66\nform: [89] button Add to basket\n- [96] Rip it Up and Start Again\n# Rip it Up and ...\n- £35.02\nform: [98] button Add to basket\n# Our Band Could Be ...\n- £57.25\nform: [101] button Add to basket\n… +6 rows\n[114] next",
+  "left": "side (28), # All products (15), form (6)",
+  "controls": [
+    {
+      "name": "Books to Scrape",
+      "shown": true,
+      "chance": 0.03843438232003388
+    },
+    {
+      "name": "Home",
+      "shown": true,
+      "chance": 0.005132344624973373
+    },
+    {
+      "name": "Books",
+      "shown": true,
+      "chance": 0.37191829333186144
+    },
+    {
+      "name": "Travel",
+      "shown": true,
+      "chance": 0.11939634298926952
+    },
+    {
+      "name": "Mystery",
+      "shown": true,
+      "chance": 0.0032337599079675016
+    },
+    {
+      "name": "Historical Fiction",
+      "shown": false,
+      "chance": 0.003267584798262435
+    },
+    {
+      "name": "Sequential Art",
+      "shown": false,
+      "chance": 0.0032995759079652875
+    },
+    {
+      "name": "Classics",
+      "shown": true,
+      "chance": 0.003347079999794659
+    },
+    {
+      "name": "Philosophy",
+      "shown": false,
+      "chance": 0.0033780279152670232
+    },
+    {
+      "name": "Romance",
+      "shown": true,
+      "chance": 0.0034065309447655714
+    },
+    {
+      "name": "Womens Fiction",
+      "shown": true,
+      "chance": 0.0034223605377432693
+    },
+    {
+      "name": "Fiction",
+      "shown": true,
+      "chance": 0.0034659307283421126
+    },
+    {
+      "name": "Childrens",
+      "shown": false,
+      "chance": 0.003480732006945207
+    },
+    {
+      "name": "Religion",
+      "shown": true,
+      "chance": 0.003502492540118026
+    },
+    {
+      "name": "Nonfiction",
+      "shown": true,
+      "chance": 0.003523057318965565
+    },
+    {
+      "name": "Music",
+      "shown": true,
+      "chance": 0.0035425568832601127
+    },
+    {
+      "name": "Default",
+      "shown": true,
+      "chance": 0.003562147904868077
+    },
+    {
+      "name": "Science Fiction",
+      "shown": true,
+      "chance": 0.003572829557250216
+    },
+    {
+      "name": "Sports and Games",
+      "shown": true,
+      "chance": 0.003579738158667039
+    },
+    {
+      "name": "Add a comment",
+      "shown": true,
+      "chance": 0.008082677832733792
+    },
+    {
+      "name": "Fantasy",
+      "shown": true,
+      "chance": 0.0036274116011141403
+    },
+    {
+      "name": "New Adult",
+      "shown": true,
+      "chance": 0.0036294253587475806
+    },
+    {
+      "name": "Young Adult",
+      "shown": true,
+      "chance": 0.0036428973282763392
+    },
+    {
+      "name": "Science",
+      "shown": true,
+      "chance": 0.0036768739277987816
+    },
+    {
+      "name": "Poetry",
+      "shown": true,
+      "chance": 0.003685097287246435
+    },
+    {
+      "name": "Paranormal",
+      "shown": true,
+      "chance": 0.0036969750673365594
+    },
+    {
+      "name": "Art",
+      "shown": true,
+      "chance": 0.003713328051787395
+    },
+    {
+      "name": "Psychology",
+      "shown": true,
+      "chance": 0.0037216879941095664
+    },
+    {
+      "name": "Autobiography",
+      "shown": false,
+      "chance": 0.003733491002164582
+    },
+    {
+      "name": "Parenting",
+      "shown": true,
+      "chance": 0.0037449549146576326
+    },
+    {
+      "name": "Adult Fiction",
+      "shown": false,
+      "chance": 0.002111745174059915
+    },
+    {
+      "name": "Humor",
+      "shown": false,
+      "chance": 0.0020926346661445418
+    },
+    {
+      "name": "Horror",
+      "shown": false,
+      "chance": 0.0020696574265689637
+    },
+    {
+      "name": "History",
+      "shown": false,
+      "chance": 0.0020497644694579
+    },
+    {
+      "name": "Food and Drink",
+      "shown": false,
+      "chance": 0.0020150105155719734
+    },
+    {
+      "name": "Christian Fiction",
+      "shown": false,
+      "chance": 0.0019968508433845004
+    },
+    {
+      "name": "Business",
+      "shown": false,
+      "chance": 0.0019787649599317756
+    },
+    {
+      "name": "Biography",
+      "shown": false,
+      "chance": 0.001956344618364019
+    },
+    {
+      "name": "Thriller",
+      "shown": false,
+      "chance": 0.0019340615415209177
+    },
+    {
+      "name": "Contemporary",
+      "shown": false,
+      "chance": 0.0019119224047422455
+    },
+    {
+      "name": "Spirituality",
+      "shown": false,
+      "chance": 0.0018899332014266361
+    },
+    {
+      "name": "Academic",
+      "shown": false,
+      "chance": 0.0018680993052522328
+    },
+    {
+      "name": "Self Help",
+      "shown": false,
+      "chance": 0.0018378235381228086
+    },
+    {
+      "name": "Historical",
+      "shown": false,
+      "chance": 0.0018262298053053694
+    },
+    {
+      "name": "Christian",
+      "shown": false,
+      "chance": 0.0018048733123010659
+    },
+    {
+      "name": "Suspense",
+      "shown": false,
+      "chance": 0.0017824055289102083
+    },
+    {
+      "name": "Short Stories",
+      "shown": false,
+      "chance": 0.001754168418197352
+    },
+    {
+      "name": "Novels",
+      "shown": false,
+      "chance": 0.0017423780068148201
+    },
+    {
+      "name": "Health",
+      "shown": false,
+      "chance": 0.001719955077061989
+    },
+    {
+      "name": "Politics",
+      "shown": false,
+      "chance": 0.001699498668361209
+    },
+    {
+      "name": "Cultural",
+      "shown": false,
+      "chance": 0.0016792255780550928
+    },
+    {
+      "name": "Erotica",
+      "shown": false,
+      "chance": 0.001659624936392583
+    },
+    {
+      "name": "Crime",
+      "shown": false,
+      "chance": 0.0016392349890736815
+    },
+    {
+      "name": "A Light in the Attic",
+      "shown": true,
+      "chance": 0.006911775784772641
+    },
+    {
+      "name": "A Light in the ...",
+      "shown": true,
+      "chance": 0.006934061867779146
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.014639742804871353
+    },
+    {
+      "name": "Tipping the Velvet",
+      "shown": true,
+      "chance": 0.00594310058395608
+    },
+    {
+      "name": "Tipping the Velvet",
+      "shown": true,
+      "chance": 0.005960518409075138
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.014766977849477846
+    },
+    {
+      "name": "Soumission",
+      "shown": true,
+      "chance": 0.00599398866477288
+    },
+    {
+      "name": "Soumission",
+      "shown": true,
+      "chance": 0.006010089555565048
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.01488471572656233
+    },
+    {
+      "name": "Sharp Objects",
+      "shown": true,
+      "chance": 0.00604112998081207
+    },
+    {
+      "name": "Sharp Objects",
+      "shown": true,
+      "chance": 0.006056107541781731
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.01499433674819464
+    },
+    {
+      "name": "Sapiens: A Brief History of Humankind",
+      "shown": false,
+      "chance": 0.003087917763570191
+    },
+    {
+      "name": "Sapiens: A Brief History ...",
+      "shown": false,
+      "chance": 0.0035019372270157735
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.006665252663951581
+    },
+    {
+      "name": "The Requiem Red",
+      "shown": false,
+      "chance": 0.003417430239250282
+    },
+    {
+      "name": "The Requiem Red",
+      "shown": false,
+      "chance": 0.0030028291200670195
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.006707841288576125
+    },
+    {
+      "name": "The Dirty Little Secrets of Getting Your Dream Job",
+      "shown": false,
+      "chance": 0.0031284477809106434
+    },
+    {
+      "name": "The Dirty Little Secrets ...",
+      "shown": false,
+      "chance": 0.0035468817496192516
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.006748041178114417
+    },
+    {
+      "name": "The Coming Woman: A Novel Based on the Life of the Infamous Feminist, Victoria Woodhull",
+      "shown": false,
+      "chance": 0.003043630479681613
+    },
+    {
+      "name": "The Coming Woman: A ...",
+      "shown": false,
+      "chance": 0.0035674981741631116
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.006786118197209542
+    },
+    {
+      "name": "The Boys in the Boat: Nine Americans and Their Epic Quest for Gold at the 1936 Berlin Olympics",
+      "shown": false,
+      "chance": 0.002228890041919544
+    },
+    {
+      "name": "The Boys in the ...",
+      "shown": false,
+      "chance": 0.00270097289549604
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.005137034702982741
+    },
+    {
+      "name": "The Black Maria",
+      "shown": false,
+      "chance": 0.0026332642543306435
+    },
+    {
+      "name": "The Black Maria",
+      "shown": false,
+      "chance": 0.0023127526263540654
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.005162987556838966
+    },
+    {
+      "name": "Starving Hearts (Triangular Trade Trilogy, #1)",
+      "shown": false,
+      "chance": 0.0024074502793921823
+    },
+    {
+      "name": "Starving Hearts (Triangular Trade ...",
+      "shown": false,
+      "chance": 0.0021142448184273462
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.005187774462111967
+    },
+    {
+      "name": "Shakespeare's Sonnets",
+      "shown": false,
+      "chance": 0.0026590536472007793
+    },
+    {
+      "name": "Shakespeare's Sonnets",
+      "shown": false,
+      "chance": 0.0023350262184309925
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.005211500573224221
+    },
+    {
+      "name": "Set Me Free",
+      "shown": false,
+      "chance": 0.0020112927319773217
+    },
+    {
+      "name": "Set Me Free",
+      "shown": false,
+      "chance": 0.0017660772080989263
+    },
+    {
+      "name": "Add to basket",
+      "shown": false,
+      "chance": 0.0039412776561096804
+    },
+    {
+      "name": "Scott Pilgrim's Precious Little Life (Scott Pilgrim #1)",
+      "shown": false,
+      "chance": 0.0018375814972975966
+    },
+    {
+      "name": "Scott Pilgrim's Precious Little ...",
+      "shown": false,
+      "chance": 0.001613442089332679
+    },
+    {
+      "name": "Add to basket",
+      "shown": false,
+      "chance": 0.003957743062051945
+    },
+    {
+      "name": "Rip it Up and Start Again",
+      "shown": true,
+      "chance": 0.0053419432743882665
+    },
+    {
+      "name": "Rip it Up and ...",
+      "shown": false,
+      "chance": 0.002090599186536893
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.003973591513790277
+    },
+    {
+      "name": "Our Band Could Be Your Life: Scenes from the American Indie Underground, 1981-1991",
+      "shown": false,
+      "chance": 0.0017916886150899398
+    },
+    {
+      "name": "Our Band Could Be ...",
+      "shown": false,
+      "chance": 0.0020988007417782764
+    },
+    {
+      "name": "Add to basket",
+      "shown": true,
+      "chance": 0.003988869783659979
+    },
+    {
+      "name": "Olio",
+      "shown": false,
+      "chance": 0.0015392615883414178
+    },
+    {
+      "name": "Olio",
+      "shown": false,
+      "chance": 0.0013512915796099283
+    },
+    {
+      "name": "Add to basket",
+      "shown": false,
+      "chance": 0.003014635153484342
+    },
+    {
+      "name": "Mesaerion: The Best Science Fiction Stories 1800-1849",
+      "shown": false,
+      "chance": 0.0014053949680422214
+    },
+    {
+      "name": "Mesaerion: The Best Science ...",
+      "shown": false,
+      "chance": 0.0015920628605349482
+    },
+    {
+      "name": "Add to basket",
+      "shown": false,
+      "chance": 0.003025371228867974
+    },
+    {
+      "name": "Libertarianism for Beginners",
+      "shown": false,
+      "chance": 0.0015503855497274622
+    },
+    {
+      "name": "Libertarianism for Beginners",
+      "shown": false,
+      "chance": 0.0013609367576212883
+    },
+    {
+      "name": "Add to basket",
+      "shown": false,
+      "chance": 0.0030357622808084256
+    },
+    {
+      "name": "It's Only the Himalayas",
+      "shown": false,
+      "chance": 0.0015556791777427328
+    },
+    {
+      "name": "It's Only the Himalayas",
+      "shown": false,
+      "chance": 0.001365529398328962
+    },
+    {
+      "name": "Add to basket",
+      "shown": false,
+      "chance": 0.003045830870376636
+    },
+    {
+      "name": "next",
+      "shown": true,
+      "chance": 0.0030968039575082905
+    }
+  ],
+  "facts": [
+    1.0,
+    0.4440017603313361,
+    0.0,
+    0.4440017603313361,
+    0.26698833807848393,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.3446687491503221,
+    1.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.2340233397925837,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "weights": [
+    2.238,
+    0.578,
+    0.468,
+    2.446,
+    0.301,
+    0.97,
+    -2.197,
+    1.313,
+    1.085,
+    1.138,
+    0.479,
+    0.615,
+    1.853,
+    1.265,
+    1.317,
+    0.352,
+    -0.504,
+    0.843,
+    0.12,
+    0.523,
+    -0.308,
+    -1.673,
+    -1.955,
+    0.482,
+    -0.482,
+    -0.235,
+    -0.698,
+    -0.393,
+    -0.29,
+    -0.661,
+    -0.594,
+    -0.642,
+    0.502,
+    0.574,
+    -2.768,
+    0.255,
+    -0.668,
+    0.292,
+    -0.694,
+    0.0,
+    0.0,
+    0.207,
+    -1.275,
+    0.808,
+    0.678,
+    -0.008,
+    0.12,
+    2.157,
+    0.215,
+    0.374,
+    1.608,
+    0.582,
+    -0.01,
+    -0.677,
+    -0.228,
+    -0.01,
+    0.532,
+    1.065,
+    -0.016,
+    -1.11,
+    1.153,
+    0.0
+  ]
+}

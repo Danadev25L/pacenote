@@ -7,9 +7,7 @@ import { join } from 'node:path';
 import { fonts, Sheet } from './draw.mjs';
 import { bare, blocks, code, esc, inline } from './markdown.mjs';
 import { lettering, THEMES } from './pictures.mjs';
-
-const ROOT = new URL('../../', import.meta.url);
-const read = (p) => readFileSync(new URL(p, ROOT), 'utf8');
+import { read, ROOT } from './rust.mjs';
 
 /** The chapters: file, short name for the addresses inside the book, and the line at the foot of its pages. */
 const CHAPTERS = [
@@ -165,15 +163,15 @@ function chapter([file, id], charts) {
   return { id, title: bare(first.text), sections: rest.filter((b) => b.kind === 'heading' && b.level === 2).map((b) => [`${id}-${b.id}`, bare(b.text)]), html: `<section id="${id}"><div class="open"><h1>${text(first.text)}</h1></div><div class="lane"></div>\n${html}</section>` };
 }
 
-/** @returns {Promise<{pdf: Buffer, html: string}>} */
-export async function book(page, show, n, version) {
+/** @returns {Promise<Buffer>} */
+export async function book(page, n, version) {
   const charts = [];
   const all = CHAPTERS.map((c) => chapter(c, charts));
   const contents = `<nav><div class="road"></div><h1>Contents</h1>${all.map((c) => `<h2><a href="#${c.id}">${esc(c.title)}</a></h2>${c.sections.map(([to, t]) => `<p><a href="#${to}">${esc(t)}</a></p>`).join('')}`).join('')}</nav>`;
-  await show(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>How Pacenote is built</title><style>${style(all.map((c) => [c.id, c.title]))}</style></head><body><div class="cover">${cover(n, version)}</div>${contents}${all.map((c) => c.html).join('')}</body></html>`);
-  await page.eval(async () => { await Promise.all([...document.fonts].map((f) => f.load())); await Promise.all([...document.images].map((i) => i.decode())); });
-  await page.eval(await mermaid());
-  const bad = await page.eval(async (list, c) => {
+  await page.show(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>How Pacenote is built</title><style>${style(all.map((c) => [c.id, c.title]))}</style></head><body><div class="cover">${cover(n, version)}</div>${contents}${all.map((c) => c.html).join('')}</body></html>`);
+  await page.run(async () => { await Promise.all([...document.fonts].map((f) => f.load())); await Promise.all([...document.images].map((i) => i.decode())); });
+  await page.run(await mermaid());
+  const bad = await page.run(async (list, c) => {
     const m = window.mermaid;
     m.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'base', fontFamily: 'Barlow', flowchart: { useMaxWidth: false, nodeSpacing: 30, rankSpacing: 30, padding: 8, curve: 'basis', wrappingWidth: 260 }, sequence: { useMaxWidth: false, mirrorActors: false, messageFontFamily: 'Barlow', actorFontFamily: 'Barlow', noteFontFamily: 'Barlow', messageFontSize: 15, actorFontSize: 16, noteFontSize: 15 },
       themeVariables: { fontFamily: 'Barlow', fontSize: '15px', primaryColor: '#f7f9fa', primaryTextColor: c.ink, primaryBorderColor: c.ink, lineColor: c.ink, secondaryColor: '#fff', tertiaryColor: '#fff', edgeLabelBackground: '#fff', actorBkg: c.mark, actorBorder: c.ink, actorTextColor: c.ink, signalColor: c.ink, signalTextColor: c.ink, noteBkgColor: '#edf1f3', noteBorderColor: '#edf1f3', noteTextColor: c.ink } });
@@ -184,14 +182,14 @@ export async function book(page, show, n, version) {
     return wrong;
   }, charts, { ink, mark });
   if (bad.length) throw new Error(`Mermaid does not understand this:\n${bad.join('\n')}`);
-  const print = async (more) => Buffer.from((await page.send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true, ...more }, 60000)).data, 'base64');
+  const print = async (more) => Buffer.from((await page.send('Page.printToPDF', { printBackground: true, preferCSSPageSize: true, ...more })).data, 'base64');
   // Chrome cannot write "see page 12" by itself (CSS target-counter). So it prints twice: the first time tells the pages.
   const pages = pagesOf(await print());
-  await page.eval((all) => { for (const a of document.querySelectorAll('nav a')) a.dataset.page = all[a.hash.slice(1)] || ''; }, Object.fromEntries(pages));
+  await page.run((all) => { for (const a of document.querySelectorAll('nav a')) a.dataset.page = all[a.hash.slice(1)] || ''; }, Object.fromEntries(pages));
   const pdf = await print({ generateTaggedPDF: true, generateDocumentOutline: true });
   const lost = all.flatMap((c) => [c.id, ...c.sections.map(([id]) => id)]).filter((id) => !pages.get(id) || pagesOf(pdf).get(id) !== pages.get(id));
   if (lost.length) throw new Error(`The contents have no right page number for: ${lost.join(', ')}`);
-  return { pdf, html: await page.eval(() => document.documentElement.outerHTML) };
+  return pdf;
 }
 
 /** On which page of a PDF from Chrome each place stands that a link leads to. */

@@ -58,7 +58,7 @@ Put the task in quotes. Without them, a task that begins with a word such as `re
 | `--playwright` | | only for `routes`: prints a way as a Playwright script | off |
 | `--print` | | only for `setup`: changes nothing and shows how to do it by hand | off |
 | `--remove` | | only for `setup`: takes Pacenote out again | off |
-| `--npx` | | only for `setup`: the programs start Pacenote with `npx`, not from where it is now | off |
+| `--npx` | | only for `setup`: the programs start Pacenote with `npx`, not from where it is now. Works as soon as Pacenote is on npm | off |
 | `--help`, `--version` | `-h`, `-v` | | |
 
 Names for `--model` and `--strong` are a Claude model, or `openai:<model>`, `gemini:<model>`, `openrouter:<model>`, `ollama:<model>` or `custom:<model>`.
