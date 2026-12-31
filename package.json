@@ -4,6 +4,7 @@
   "description": "A web navigator for AI agents. The AI gets short notes instead of the whole page, and the way is remembered, so the second time costs almost nothing. Runs on Lightpanda.",
   "keywords": ["ai", "agent", "browser", "automation", "lightpanda", "mcp", "web", "claude", "llm"],
   "type": "module",
+  "author": { "name": "Dana Bestun", "url": "https://danabestun.dev" },
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/Danadev25L/pacenote.git" },
   "homepage": "https://github.com/Danadev25L/pacenote#readme",

@@ -129,6 +129,7 @@ function cover(n, version) {
   const x = 452;
   ['How', 'Pacenote', 'is built'].forEach((t, i) => s.text(t, x, 142 + i * 80, { font: head, size: 86, fill: c.ink }));
   ['Architecture, decisions,', 'functions and security'].forEach((t, i) => s.text(t, x, 372 + i * 36, { font: label, size: 30, fill: c.ink }));
+  s.text('Dana Bestun', x, 1015, { font: label, size: 30, fill: c.ink });
   s.text(`Version ${version}`, x, 1053, { font: label, size: 30, fill: c.ink });
   return s;
 }
