@@ -1,0 +1,2 @@
+<x-box></x-box><iframe srcdoc="<p>In a frame</p><button>Framed</button>"></iframe><input autofocus placeholder="Name"><div id="late"></div>
+    <script>customElements.define('x-box', class extends HTMLElement { connectedCallback() { this.attachShadow({ mode: 'open' }).innerHTML = '<p>In a part</p><button>Part</button><slot></slot>'; } }); document.getElementById('late').innerHTML = '<a href="https://example.com/a?b=c">Late</a>';</script>

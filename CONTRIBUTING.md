@@ -6,15 +6,14 @@ Found a security problem? Please do not open an issue or a pull request for it, 
 
 ## Set up
 
-You need Node.js 22 or newer. Fork the repository on GitHub, clone your fork, and then:
+You need [Rust](https://rustup.rs) 1.95 or newer. Fork the repository on GitHub, clone your fork, and then:
 
 ```bash
-npm install
-node bin/pacenote.js install    # fetches Lightpanda, about 90 MB, once
-npm test
+cargo run -- install     # fetches Lightpanda, about 90 MB, once
+cargo test
 ```
 
-There is no build step. Change a file in `src/` and run `node bin/pacenote.js` to see what it does.
+The first build takes a few minutes. After a change, `cargo run -- <arguments>` does the same as `pacenote <arguments>`, for example `cargo run -- notes books.toscrape.com`. A change in `js/` needs a new build too, because these files are put into the program.
 
 ## Run the tests
 
@@ -22,29 +21,36 @@ The tests bring their own small websites and play the servers of the AI companie
 
 | Command | What it does |
 |---|---|
-| `npm test` | all tests, with Lightpanda |
-| `TEST_BROWSER=chrome npm test` | all tests, with Chrome |
-| `node --test test/act.test.mjs` | one file |
-| `node --test --test-name-pattern="dates" test/act.test.mjs` | only the tests with this word in their name |
-| `npm run types` | writes the types for TypeScript into `types/` |
+| `cargo test` | all tests, with Lightpanda |
+| `TEST_BROWSER=chrome cargo test` | all tests, with Chrome |
+| `cargo test --test act` | one file |
+| `cargo test --test act guard` | only the tests with this word in their name |
+| `cargo fmt --check` | is the code in the usual form? `cargo fmt` puts it into it |
+| `cargo clippy --all-targets -- -D warnings` | has the compiler something to complain about? |
 
 | File | What it tests |
 |---|---|
-| `test/read.test.mjs` | reading pages, finding texts, comparing rows, reading the commands of an AI |
-| `test/notes.test.mjs` | the notes |
-| `test/act.test.mjs` | clicking, typing, choosing, and the guard |
-| `test/place.test.mjs` | finding an answer again without an AI |
-| `test/agent.test.mjs` | whole tasks, remembered ways, healing |
-| `test/mcp.test.mjs` | the MCP server, with the official client |
-| `test/cli.test.mjs` | the command `pacenote` |
-| `test/setup.test.mjs` | `pacenote setup`, with made-up AI programs in a folder of its own. Your real settings are not touched |
-| `test/ai.test.mjs` | the ways to the AI providers |
-| `test/tools.test.mjs` | replay, Playwright export, sign-ins, the notes inside Playwright |
-| `test/plain.test.mjs` | the second reader, line by line against Playwright. Needs Chrome |
+| `tests/open.rs` | opening pages, and everything that can go wrong with it |
+| `tests/read.rs` | reading pages, comparing rows, reading the commands of an AI |
+| `tests/notes.rs` | the notes |
+| `tests/act.rs` | clicking, typing, choosing, and the guard |
+| `tests/place.rs` | finding an answer again without an AI |
+| `tests/agent.rs` | whole tasks, remembered ways, healing |
+| `tests/tools.rs` | many tasks at once |
+| `tests/mcp.rs` | the MCP server, through its input and output |
+| `tests/cli.rs` | the command `pacenote` |
+| `tests/setup.rs` | `pacenote setup`, with made-up AI programs in a folder of its own. Your real settings are not touched |
+| `tests/ai.rs` | the ways to the AI providers |
+| `tests/export.rs` | replay and Playwright export |
+| `tests/plain.rs` | the second reader, line by line against what Playwright has written down |
+| `tests/seal.rs` | what may leave a page, and what may not |
+| `tests/golden.rs`, `tests/golden_memory.rs`, `tests/recorded.rs` | is everything the same as in version 1? They need recorded files that are too big for this repository, so `cargo test` leaves them out |
+
+`tests/site.rs` and `tests/fake.rs` are no tests. They are the small website and the made-up AI that the others use.
 
 ## How the code is organised
 
-`src/` has one file for each job. [docs/architecture.md](docs/architecture.md) shows how the files work together and what each one does. [docs/decisions.md](docs/decisions.md) says why it was built this way, and what would be a reason to change it.
+`src/` has one file for each job, `js/` has what runs inside the website, and `ship/` makes the releases. [docs/architecture.md](docs/architecture.md) shows how the files work together and what each one does. [docs/decisions.md](docs/decisions.md) says why it was built this way, and what would be a reason to change it.
 
 ## What a good change looks like
 
@@ -52,24 +58,26 @@ The tests bring their own small websites and play the servers of the AI companie
 - **It has a test that fails without it.** If a website trips up Pacenote, build the smallest page that has the same problem and test with that. Tests never open live websites.
 - **It helps on websites that nobody has looked at.** No rules for a single website, and no names of websites in the code.
 - **It works in Lightpanda and in Chrome.**
-- **It brings no new dependency**, unless there is a strong reason.
-- **It keeps the words few.** Everything in `prompt.js` and `say.js` is read by the AI again in every step.
+- **It brings no new dependency**, unless there is a strong reason. If `Cargo.lock` changes, run `node ship/licenses.mjs`. It writes the licenses of everything that is inside the program into `THIRD-PARTY.txt`.
+- **It keeps the words few.** Everything in `src/prompt.rs` and `src/say.rs` is read by the AI again in every step.
 - **Its texts are plain.** Short sentences and simple words, in messages, comments and docs. A comment says why, not what.
-- **New options and functions are in [docs/api.md](docs/api.md).** `node docs/make.mjs text` tells you if one is missing.
+- **New options and functions are in [docs/api.md](docs/api.md).** `node docs/make.mjs text` tells you if an option is missing.
 
 ## Measure before you claim
 
-A change to the reader, the notes or the instructions for the AI can help on one page and do harm on a hundred others. So measure before and after. This takes seconds and asks no AI:
+A change to the reader, the notes or the instructions for the AI can help on one page and do harm on a hundred others. So measure before and after.
+
+The scripts that measured the numbers in the README are part of [version 1](https://github.com/Danadev25L/pacenote/tree/v1.0.0/bench), and they only work with version 1. The numbers about the notes hold for version 2, because it writes the same notes. Version 2 has no scripts of its own for this yet. If you want to change the notes, please open an issue first, so that we can talk about how to measure it.
+
+For whole tasks there is `pacenote batch`. It prints one line for each task, with the answer, the time and the cost. So you can run the same tasks before and after a change:
 
 ```bash
-node bench/cover.mjs --part check --budgets 500,700,1000
+cargo run --release -- batch tasks.txt --start books.toscrape.com --no-memory
 ```
-
-[bench/README.md](bench/README.md) shows how to get the recorded tasks and how to run the other measurements.
 
 **The rule of the exam.** The recorded websites are split into three parts. Learn from `tune`. Compare ideas on `check`. Never improve anything with `final`: do not train on it, do not look at its mistakes, and do not choose between two versions by its result. It is only there to report how good the finished thing is. As soon as one number has been tuned on it, all of them are worth nothing.
 
-In the pull request, write how many steps you measured, with which AI, and the result before and after. If the difference is smaller than the range of chance that `bench/report.mjs` prints, say so.
+In the pull request, write what you measured, how often, with which AI, and the result before and after.
 
 ## The docs
 
@@ -82,7 +90,7 @@ node docs/make.mjs text     # only the texts: puts in the numbers, checks links 
 node docs/make.mjs pdf      # only the PDF
 ```
 
-It needs Chrome. The first time it loads [Mermaid](https://mermaid.js.org), which draws the flow charts, from the npm registry.
+Only this script and those in `ship/` need Node.js (22 or newer). This one needs Chrome too. The first time it loads [Mermaid](https://mermaid.js.org), which draws the flow charts, from the npm registry.
 
 ## License
 

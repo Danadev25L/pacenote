@@ -1,0 +1,5 @@
+<h1>Busy</h1><button id="go">Load prices</button><p id="prices"></p><script>
+      const go = document.getElementById('go');
+      go.onmousedown = () => { const end = performance.now() + 250; while (performance.now() < end); };
+      go.onclick = () => { setTimeout(() => { document.getElementById('prices').textContent = 'Tea $3'; }, 400); };
+    </script>

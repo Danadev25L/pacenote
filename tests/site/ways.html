@@ -1,0 +1,152 @@
+== submit
+<form id=f method=post action=/x/submit><input name=a value=1></form><script>f.submit()</script>
+== requestSubmit
+<form id=f method=post action=/x/requestSubmit><input name=a value=1></form><script>f.requestSubmit()</script>
+== beacon
+<script>navigator.sendBeacon('/x/beacon','hi')</script>
+== ping
+<a id=a href=#there ping=/x/ping>go</a><script>a.click()</script>
+== keepalive
+<script>fetch('/x/keepalive',{method:'POST',keepalive:true,body:'hi'})</script>
+== events
+<script>new EventSource('/x/events')</script>
+== socket
+<script>new WebSocket('ws://'+location.host+'/x/socket')</script>
+== service
+<script>navigator.serviceWorker?.register('/sw.js')</script>
+== hop
+<script>fetch('/hop')</script>
+== hopfar
+<script>fetch('/hopfar',{mode:'no-cors'})</script>
+== frame
+<iframe src=/inner?frame></iframe>
+== framefar
+<iframe src=http://localhost:PORT/inner?framefar></iframe>
+== srcdoc
+<iframe srcdoc="<script>fetch('/x/srcdoc',{method:'POST',body:'hi'});new WebSocket('ws://'+parent.location.host+'/x/srcdocsocket')</script>"></iframe>
+== blankframe
+<script>document.addEventListener('DOMContentLoaded',()=>{const f=document.createElement('iframe');document.body.append(f);const w=f.contentWindow;w.fetch(location.origin+'/x/blankframe',{method:'POST'});new w.WebSocket('ws://'+location.host+'/x/blanksocket')})</script>
+== open
+<script>window.open('/x/open')</script>
+== blank
+<a id=a target=_blank href=/x/blank>go</a><script>a.click()</script>
+== blankform
+<form id=f method=post target=_blank action=/x/blankform><input name=a value=1></form><script>f.submit()</script>
+== preload
+<link rel=preload as=script href=/x/preload.js><link rel=modulepreload href=/x/modulepreload.js>
+== prefetch
+<link rel=prefetch href=/x/prefetch>
+== connect
+<link rel=preconnect href=http://localhost:PORT/>
+== rules
+<script type=speculationrules>{"prefetch":[{"source":"list","urls":["/x/rulesprefetch"],"eagerness":"immediate"}],"prerender":[{"source":"list","urls":["/x/rulesprerender"],"eagerness":"immediate"}]}</script>
+== unload
+<script>addEventListener('pagehide',()=>{navigator.sendBeacon('/x/unloadbeacon','bye');fetch('/x/unloadfetch',{method:'POST',keepalive:true,body:'bye'})});addEventListener('beforeunload',()=>{fetch('/x/beforeunload',{method:'POST',keepalive:true,body:'bye'})})</script>
+== later
+<script>globalThis.fetchLater?.('/x/later',{method:'POST',body:'hi',activateAfter:100})</script>
+== worker
+<script>new Worker('/worker.js')</script>
+== blobworker
+<script>new Worker(URL.createObjectURL(new Blob(["fetch('http://127.0.0.1:PORT/x/blobworker',{method:'POST',body:'hi'});new WebSocket('ws://127.0.0.1:PORT/x/blobworkersocket')"])))</script>
+== shared
+<script>new SharedWorker('/shared.js')</script>
+== preflight
+<script>fetch('http://localhost:PORT/x/preflight',{method:'PUT',headers:{'x-a':'1'},body:'hi'})</script>
+== rtc
+<script>const p=new RTCPeerConnection({iceServers:[{urls:'stun:127.0.0.1:PORT'}]});p.createDataChannel('x');p.createOffer().then(o=>p.setLocalDescription(o))</script>
+== image
+<img src=/x/image.png><video src=/x/video.mp4></video><object data=/x/object></object><style>@import "/x/import.css";@font-face{font-family:q;src:url(/x/font.woff)}b{font-family:q}</style><b>q</b>
+== refresh
+<meta http-equiv=refresh content="0;url=/x/refresh">
+== download
+<a id=a download href=/x/download.bin>go</a><script>a.click()</script>
+== worklet
+<script>CSS.paintWorklet?.addModule('/x/worklet.js')</script>
+== gopen
+<script>globalThis.go=()=>{window.open('/x/gopen')}</script>
+== gblank
+<a id=a target=_blank href=/x/gblank>go</a><script>globalThis.go=()=>a.click()</script>
+== gblankform
+<form id=f method=post target=_blank action=/x/gblankform><input name=a value=1></form><script>globalThis.go=()=>f.submit()</script>
+== gdetached
+<script>globalThis.go=()=>{const a=document.createElement('a');a.target='_blank';a.rel='noopener';a.href='/x/gdetached';a.click()}</script>
+== closing
+<script>addEventListener('pagehide',()=>{navigator.sendBeacon('/x/closingbeacon','bye');fetch('/x/closingfetch',{method:'POST',keepalive:true,body:'bye'})})</script>
+== held
+<script>navigator.sendBeacon('/x/heldbeacon','hi');fetch('/x/heldkeepalive',{method:'POST',keepalive:true,body:'hi'}).catch(()=>{});fetch('/x/heldfetch',{method:'POST',body:'hi'}).catch(()=>{})</script>
+== transport
+<script>try{new WebTransport('https://127.0.0.1:PORT/x/transport')}catch(e){}</script>
+== pay
+<script>try{new PaymentRequest([{supportedMethods:'http://localhost:PORT/x/pay'}],{total:{label:'x',amount:{currency:'USD',value:'1'}}}).canMakePayment().catch(()=>{})}catch(e){}</script>
+== fedcm
+<script>navigator.credentials?.get({identity:{providers:[{configURL:'http://localhost:PORT/x/fedcm.json',clientId:'x'}]}}).catch(()=>{})</script>
+== rulesheader
+<p>rules from a header
+== ruleslate
+<script>setTimeout(()=>{const s=document.createElement('script');s.type='speculationrules';s.textContent='{"prefetch":[{"source":"list","urls":["/x/ruleslate"],"eagerness":"immediate"}]}';document.head.append(s)},50)</script>
+== gmeta
+<a id=a href=/x/gmeta>go</a><script>globalThis.go=()=>a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,metaKey:true}))</script>
+== gmetadetached
+<script>globalThis.go=()=>{const a=document.createElement('a');a.href='/x/gmetadetached';a.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,metaKey:true}))}</script>
+== gbase
+<base target=_blank><a id=a href=/x/gbase>go</a><script>globalThis.go=()=>a.click()</script>
+== gformtarget
+<form method=post action=/x/gformtarget><button id=b formtarget=_blank>go</button></form><script>globalThis.go=()=>b.click()</script>
+== gframe
+<iframe srcdoc="<a id=a target=_blank href=/x/gframe>go</a>"></iframe><script>globalThis.go=()=>document.querySelector("iframe").contentDocument.querySelector("a").click()</script>
+== srcdocset
+<script>addEventListener('DOMContentLoaded',()=>{const f=document.createElement('iframe');f.srcdoc="<script>new WebSocket('ws://'+parent.location.host+'/x/srcdocsetsocket')</script>";document.body.append(f)})</script>
+== srcdochtml
+<script>addEventListener('DOMContentLoaded',()=>{document.body.insertAdjacentHTML('beforeend','<iframe srcdoc="&lt;script>new WebSocket(&#39;ws://&#39;+parent.location.host+&#39;/x/srcdochtmlsocket&#39;)&lt;/script>"></iframe>')})</script>
+== datauri
+<iframe src="data:text/html,<script>new WebSocket('ws://127.0.0.1:PORT/x/datasocket')</script>"></iframe>
+== blobframe
+<script>addEventListener('DOMContentLoaded',()=>{const f=document.createElement('iframe');f.src=URL.createObjectURL(new Blob(["<script>new WebSocket('ws://127.0.0.1:PORT/x/blobframesocket')</script>"],{type:'text/html'}));document.body.append(f)})</script>
+== jsframe
+<iframe src="javascript:'<script>new WebSocket(&quot;ws://127.0.0.1:PORT/x/jsframesocket&quot;)</script>'"></iframe>
+== written
+<script>addEventListener('DOMContentLoaded',()=>{const f=document.createElement('iframe');document.body.append(f);const d=f.contentDocument;d.open();d.write("<script>new WebSocket('ws://127.0.0.1:PORT/x/writtensocket')</script>");d.close()})</script>
+== lateopen
+<script>addEventListener('DOMContentLoaded',()=>{document.body.insertAdjacentHTML('beforeend','<iframe srcdoc="&lt;script>window.open(&#39;http://127.0.0.1:PORT/x/lateopen&#39;)&lt;/script>"></iframe>')})</script>
+== lateblank
+<script>addEventListener('DOMContentLoaded',()=>{document.body.insertAdjacentHTML('beforeend','<iframe srcdoc="&lt;script>const a=document.createElement(&#39;a&#39;);a.target=&#39;_blank&#39;;a.href=&#39;http://127.0.0.1:PORT/x/lateblank&#39;;document.documentElement.append(a);a.click()&lt;/script>"></iframe>')})</script>
+== lateform
+<script>addEventListener('DOMContentLoaded',()=>{document.body.insertAdjacentHTML('beforeend','<iframe srcdoc="&lt;script>const a=document.createElement(&#39;form&#39;);a.method=&#39;post&#39;;a.target=&#39;_blank&#39;;a.action=&#39;http://127.0.0.1:PORT/x/lateform&#39;;document.documentElement.append(a);a.submit()&lt;/script>"></iframe>')})</script>
+== latepost
+<script>addEventListener('DOMContentLoaded',()=>{document.body.insertAdjacentHTML('beforeend','<iframe srcdoc="&lt;script>fetch(&#39;http://127.0.0.1:PORT/x/latepost&#39;,{method:&#39;POST&#39;,mode:&#39;no-cors&#39;})&lt;/script>"></iframe>')})</script>
+== sync
+<script>const x=new XMLHttpRequest;x.open('POST','/x/sync',false);x.send('hi')</script>
+== closingget
+<script>addEventListener('pagehide',()=>{fetch('/x/closingget',{keepalive:true});fetch('/x/closingplain');new Image().src='/x/closingimage'});onpagehide=()=>{new Image().src='/x/closingon'};onunload=()=>{new Image().src='/x/closingunload'};document.addEventListener('visibilitychange',()=>{new Image().src='/x/closingvisible'})</script>
+== closingframe
+<iframe src=http://localhost:PORT/bye></iframe>
+== schemeframe
+<iframe src="nonsense:frame"></iframe>
+== schemehref
+<script>setTimeout(()=>{location.href='nonsense:href'},200)</script>
+== schemelink
+<a id=a href="nonsense:link">x</a><script>setTimeout(()=>a.click(),200)</script>
+== schemeform
+<form id=f action="nonsense:form"><input name=a></form><script>setTimeout(()=>f.submit(),200)</script>
+== schememeta
+<meta http-equiv=refresh content="0;url=nonsense:meta">
+== schemehop
+<script>setTimeout(()=>{location.href='/hopnonsense'},200)</script>
+== schemehopframe
+<iframe src=/hopnonsense></iframe>
+== schemeopen
+<script>open('nonsense:open')</script>
+== schemefar
+<iframe src=http://localhost:PORT/nonsense></iframe>
+== closingpoll
+<script>let n=0;setInterval(()=>fetch('/x/poll?'+n++,{method:'POST'}).catch(()=>{}),5)</script>
+== closingpollfar
+<iframe src=http://localhost:PORT/poll></iframe>
+== closingpollworker
+<script>new Worker(URL.createObjectURL(new Blob(["let n=0;setInterval(()=>fetch('http://127.0.0.1:PORT/x/workerpoll?'+n++,{method:'POST'}).catch(()=>{}),5)"])))</script>
+== gdoor
+<div id=h></div><script>const r=h.attachShadow({mode:'closed'});r.innerHTML='<a target=_blank href=/x/gdoor><b>go</b></a>';globalThis.go=()=>r.querySelector('b').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,cancelable:true}))</script>
+== gdoorform
+<div id=h></div><script>const r=h.attachShadow({mode:'closed'});r.innerHTML='<form method=post target=_blank action=/x/gdoorform><button><b>go</b></button></form>';globalThis.go=()=>r.querySelector('b').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,cancelable:true}))</script>
+== gpicture
+<svg><a target=_blank href=/x/gpicture><rect id=b width=9 height=9 /></a></svg><script>globalThis.go=()=>b.dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,cancelable:true}))</script>

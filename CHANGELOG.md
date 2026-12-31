@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.0
+
+Pacenote is written in Rust now. For people who use the command or the MCP server, almost nothing changes: the commands, the options, the files in `~/.pacenote` and the notes are the same.
+
+- **One program.** It needs no Node.js any more. There are programs for macOS and Linux, each for ARM and Intel, and one for Windows, which nobody has tried on a real Windows yet.
+- **New ways to install it:** a script, Homebrew, or `cargo install`.
+- **A Rust crate** takes the place of the JavaScript library. What it offers is in [docs/api.md](docs/api.md).
+- **Gone: `notesFor` and `elementAt`,** the notes for a page that you control with Playwright or Puppeteer. If you need them, stay on [version 1](https://github.com/Danadev25L/pacenote/tree/v1.0.0). It is a JavaScript library and still works.
+- **What you have stays.** Remembered ways and saved sign-ins of version 1 are read as they are. Run `pacenote setup` once more, so that your AI programs start the new version.
+- **The guard asks more often.** Ending a subscription, a membership or a contract needs a yes too, also when the button says "End", "Terminate" or "Stop", and in several other languages. Version 1 does not ask there.
+
 ## 1.0.0
 
 The first version.

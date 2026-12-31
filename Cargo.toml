@@ -1,0 +1,48 @@
+[package]
+name = "pacenote"
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.95"
+description = "An AI that uses websites for you. It reads short notes instead of whole pages, remembers the way, and repairs it when a site changes."
+authors = ["Dana Bestun (https://danabestun.dev)"]
+license = "MIT"
+repository = "https://github.com/Danadev25L/pacenote"
+keywords = ["ai", "agent", "browser", "mcp", "lightpanda"]
+categories = ["command-line-utilities", "web-programming"]
+
+[lib]
+name = "pacenote"
+
+[[bin]]
+name = "pacenote"
+path = "src/main.rs"
+
+[dependencies]
+anthropic = { version = "0.5", features = ["reqwest-0_13"] }
+base64 = "0.23"
+fancy-regex = "0.22"
+futures-util = "0.3"
+icu_normalizer = "2"
+indexmap = { version = "2", features = ["serde"] }
+libc = "0.2"
+regex = "1"
+reqwest = { version = "0.13", features = ["json", "stream"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.11"
+tokio = { version = "1", features = ["full"] }
+tokio-tungstenite = { version = "0.30", features = ["rustls-tls-native-roots", "rustls-tls-webpki-roots"] }
+tokio-util = "0.7"
+url = "2"
+webpki-root-certs = "1"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+strip = true

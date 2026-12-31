@@ -1,0 +1,11 @@
+<!doctype html><title>Tab of the person</title><h1>Tab</h1><script>
+document.cookie = 'mine=1; path=/'
+localStorage.token = 't-42'
+window.heard = []
+addEventListener('storage', (e) => heard.push('storage ' + e.key + '=' + e.newValue))
+new BroadcastChannel('c').onmessage = (e) => heard.push('channel ' + e.data)
+const db = indexedDB.open('db', 1)
+db.onupgradeneeded = () => db.result.createObjectStore('s')
+db.onsuccess = () => db.result.transaction('s', 'readwrite').objectStore('s').put('person', 'who')
+window.ready = navigator.serviceWorker.register('/x-sw.js').then(() => navigator.serviceWorker.ready).then(() => 'ready')
+</script>

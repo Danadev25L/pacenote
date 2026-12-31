@@ -1,0 +1,6 @@
+<style>.x u:before{content:'\00D7'}.new::before{content:"New: "}.n::after{content:" (" attr(data-n) ")"}.icon::before{content:"\f015"}.off::before{content:"no";display:none}
+    @media print{.p::before{content:"print"}}.alt::before{content:"\2605" / "Star"}.step::before{content:counter(n) ". "}.v{--w:"Var "}.v::before{content:var(--w)}.crumb li{display:inline}
+    .crumb li + li::before{content:"/"}.crumb li.last::before{content:none}#id.mark::before{content:"Strong "}.mark::before{content:"Weak "}.kid > ::before{content:"* "}</style>
+    <button class="x"><u></u> List</button><button class="new">Coat</button><button class="n" data-n="3">Bag</button><button class="icon"></button><button class="off">Off</button><button class="p">Paper</button><button class="alt"></button>
+    <button class="step">Step</button><button class="v">Name</button><button class="mark" id="id">One</button><button class="mark">Two</button><button class="kid"><b>Must</b></button>
+    <ul class="crumb"><li>Home</li><li>Shop</li><li class="last">Wool</li></ul>

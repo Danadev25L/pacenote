@@ -1,0 +1,41 @@
+<h1>Zoo</h1><p id="log">log:</p>
+    <section><h2>Strict field</h2><input id="strict" aria-label="Only keys"></section>
+    <section><h2>Phone</h2><input id="phone" aria-label="Phone"></section>
+    <section><h2>City</h2><input id="city" aria-label="City" autocomplete="off"><div id="hits"></div></section>
+    <section><h2>Size</h2><div id="size" role="combobox" aria-expanded="false" aria-label="Size" tabindex="0">Choose</div><ul id="sizes" class="list" role="listbox" hidden><li role="option">Small</li><li role="option">Medium</li><li role="option">Large</li></ul></section>
+    <section><h2>Tasks</h2><ul id="tasks"><li class="row"><span>Buy milk</span> <button class="del" aria-label="Delete milk">x</button></li><li class="row"><span>Call Ana</span> <button class="del" aria-label="Delete call">x</button></li></ul></section>
+    <section><h2>Drag</h2><div id="a" draggable="true" tabindex="0">Card A</div><div id="b" tabindex="0">Bin</div></section>
+    <section><h2>Late</h2><button id="late">Load prices</button><div id="prices"></div></section>
+    <section><h2>Dead</h2><button id="dead">Does nothing</button><button disabled>Switched off</button></section>
+    <section><h2>Ask</h2><button id="ask">Remove everything</button></section>
+    <section><h2>File</h2><input type="file" id="file" aria-label="Your photo"></section>
+    <section><h2>Rows</h2><div id="again"><button>Renew</button></div></section>
+    <section><h2>Shifty</h2><div class="shifty"><button>Fewer</button><button>More</button><button class="late">Gone</button></div></section>
+    <section><h2>Lid</h2><div class="half"><div class="under"><button id="half">Half covered</button><span class="in"><button id="below">Below it</button></span></div><div class="lid"><button>Lid</button></div></div>
+    <div class="fly"><div class="wing"><button>Fly</button><p><button id="wing">Wing</button></p></div><div class="nest"><button id="nest">Nest</button><span class="in"><button id="egg">Egg</button></span></div></div></section>
+    <section><h2>Mute</h2><style>.sw{width:44px;height:24px;border-radius:12px;background:#bbb;cursor:pointer}.sw.on{background:#2a4}</style>Night light <div class="sw" data-do="night"></div></section>
+    <section><h2>Repair</h2><style>.drop{position:relative;width:180px;height:28px;cursor:pointer;background:#eee}.drop .list{display:none;position:absolute;top:30px;left:0;width:180px;background:#fff;z-index:3}.drop.open .list{display:block}</style><div class="drop" id="drop"><span>What is broken?</span><div class="list"><div>New zip</div><div>Hole in knitwear</div><div>Lining of a coat</div></div></div><p id="broken">nothing</p><br><br><br><br></section>
+    <section><h2>Frame</h2><iframe title="Little" srcdoc="<button onclick='parent.log(&quot;framed&quot;)'>Inside</button>"></iframe></section>
+    <style>.half{position:relative;height:90px}#half{display:block;width:120px;height:40px}.under .in{display:none}.under:hover .in{display:block}.lid{position:absolute;left:30px;top:0;width:60px;height:30px;z-index:5}
+      .fly{position:relative;height:120px}.wing{position:absolute;left:0;top:0;width:80px;height:30px;overflow:hidden;z-index:6;background:#fff}.wing:hover{width:300px;height:110px}.wing p{margin:4px 0}.nest{position:absolute;left:10px;top:60px;width:200px}.nest .in{display:none}.nest:hover .in{display:inline}
+    .shifty{display:flex;width:400px;justify-content:flex-end}.shifty button{width:60px}.shifty .late{display:none}.shifty:hover .late{display:block}</style>
+    <script>
+      const $ = (id) => document.getElementById(id); const log = (s) => { $('log').textContent += ' ' + s + ';'; };
+      $('strict').addEventListener('keydown', (e) => { if (e.key.length === 1) { e.preventDefault(); $('strict').value += e.key; } });
+      $('strict').addEventListener('beforeinput', (e) => { if (e.inputType === 'insertText' && (e.data || '').length > 1) e.preventDefault(); });
+      $('phone').addEventListener('input', () => { const d = $('phone').value.replace(/\D/g, '').slice(0, 7); $('phone').value = d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d; });
+      const cities = ['Lisbon', 'Lima', 'Lille', 'Oslo'];
+      $('city').addEventListener('input', () => { setTimeout(() => { $('hits').innerHTML = $('city').value ? cities.filter((c) => c.toLowerCase().startsWith($('city').value.toLowerCase())).map((c) => '<div class="hit">' + c + ', ' + (c === 'Lisbon' ? 'Portugal' : 'far away') + '</div>').join('') : ''; for (const h of document.querySelectorAll('.hit')) h.onclick = () => { $('city').value = h.textContent; $('hits').innerHTML = ''; log('city ' + h.textContent); }; }, 80); });
+      $('size').onclick = () => { const open = $('sizes').hidden; $('sizes').hidden = !open; $('size').setAttribute('aria-expanded', open); };
+      for (const o of document.querySelectorAll('#sizes li')) o.onclick = () => { $('size').textContent = o.textContent; $('sizes').hidden = true; $('size').setAttribute('aria-expanded', false); log('size ' + o.textContent); };
+      for (const d of document.querySelectorAll('.del')) d.onclick = () => { d.closest('li').remove(); log('deleted'); };
+      $('a').addEventListener('dragstart', (e) => { e.dataTransfer?.setData('text', 'a'); }); $('b').addEventListener('dragover', (e) => e.preventDefault()); $('b').addEventListener('drop', (e) => { e.preventDefault(); log('dropped'); });
+      $('half').onclick = () => log('half'); $('below').onclick = () => log('below'); $('wing').onclick = () => log('wing'); $('nest').onclick = () => log('nest'); $('egg').onclick = () => log('egg'); document.querySelector('.lid button').onclick = () => log('lid');
+      $('late').onclick = () => { setTimeout(() => { $('prices').innerHTML = '<table><tr><th>Tea</th><td>$3</td></tr><tr><th>Cake</th><td>$5</td></tr></table>'; }, 400); };
+      $('ask').onclick = () => { if (confirm('Really remove everything?')) log('removed'); };
+      $('file').onchange = () => log('file ' + $('file').files[0]?.name);
+      document.addEventListener('click', (e) => { const s = e.target.closest('[data-do]'); if (s) { s.classList.toggle('on'); log(s.dataset.do + ' ' + s.classList.contains('on')); } });
+      $('drop').onclick = (e) => { const d = e.target.closest('.list div'); if (d) { $('drop').firstChild.textContent = d.textContent; $('broken').textContent = d.textContent; } $('drop').classList.toggle('open'); };
+      window.log = log; for (const b of document.querySelectorAll('.shifty button')) for (const t of ['mousedown', 'click']) b.addEventListener(t, () => log(t + ' ' + b.textContent));
+      let turns = 0; const renew = () => { $('again').innerHTML = '<button>Renew</button><i>' + (++turns) + '</i>'; $('again').firstChild.onclick = renew; }; renew();
+    </script>

@@ -1,0 +1,49 @@
+- generic [active] [ref]:
+  - heading "Bag" [level=1] [ref]
+  - generic [ref] [cursor=pointer]:
+    - generic [ref]: Reply
+    - generic [ref]: Forward
+  - generic [ref]:
+    - text: Garlic bread
+    - generic [ref]: "- +"
+  - generic [ref]:
+    - text: Cake
+    - generic [ref]: "-"
+    - generic [ref]: +
+  - generic [ref]:
+    - generic [ref] [cursor=pointer]: S
+    - generic [ref] [cursor=pointer]: M
+  - generic "Delete" [ref] [cursor=pointer]
+  - generic "Star" [ref] [cursor=pointer]
+  - text: x
+  - generic [ref] [cursor=pointer]:
+    - img "A mug" [ref]
+    - heading "Blue mug" [level=3] [ref]
+    - paragraph [ref]: $8.00
+    - button "Add" [ref]
+  - generic [ref] [cursor=pointer]: Only one line
+  - generic [ref] [cursor=pointer]: Deep
+  - list [ref]:
+    - listitem [ref]: one
+    - listitem [ref] [cursor=pointer]: two
+    - listitem [ref]: three · 3
+    - listitem [ref] [cursor=pointer]:
+      - generic [ref]: four
+      - generic [ref]: "4"
+  - paragraph [ref]:
+    - text: Read the
+    - link "questions" [ref] [cursor=pointer]:
+      - /url: /faq
+    - text: first.
+  - paragraph [ref]: ★★★☆☆
+  - paragraph [ref]: a | b
+  - text: "|"
+  - generic [ref] [cursor=pointer]:
+    - checkbox "Gift wrap" [ref]
+    - text: Gift wrap
+  - generic [ref]: Tabbable
+  - generic [ref]: Handler only
+  - generic [ref] [cursor=pointer]:
+    - generic [ref]: Left
+    - generic [ref]: Right
+  - img [ref] [cursor=pointer]

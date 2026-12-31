@@ -1,0 +1,4 @@
+<div><button>Card</button></div><button>Page</button><div><div><div><div><div><div><div><div><div><button>Deep</button></div></div></div></div></div></div></div></div></div><section><div><div><div><div><div><div><div><div><div><button>Deeper</button></div></div></div></div></div></div></div></div></div></section>
+    <p id="twin"><button>First twin</button></p><p id="twin"><button>Second twin</button></p><p id="own"><button>Own id</button></p><p id="n12345"><button>Made id</button></p>
+    <x-box></x-box><x-box></x-box><iframe srcdoc="<p><button>Framed</button></p><button>Framed too</button>"></iframe><iframe id="pay" srcdoc="<button>Pay</button>"></iframe>
+    <script>customElements.define('x-box', class extends HTMLElement { connectedCallback() { const n = document.querySelectorAll('x-box').length; this.attachShadow({ mode: 'open' }).innerHTML = '<p><button>Part ' + (this.previousElementSibling.localName === 'x-box' ? 2 : 1) + '</button></p>'; } });</script>

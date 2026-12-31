@@ -1,0 +1,3 @@
+<h1>To do</h1><input id="new" aria-label="New task"><ul id="list"></ul><script>
+      document.getElementById('new').onkeydown = (e) => { if (e.key !== 'Enter' || !e.target.value) return; document.getElementById('list').insertAdjacentHTML('beforeend', '<li><input type="checkbox" aria-label="Done"> <span>' + e.target.value + '</span></li>'); fetch('/todo/' + encodeURIComponent(e.target.value), { method: 'POST' }); e.target.value = ''; };
+    </script>

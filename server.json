@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Danadev25L/pacenote",
+  "title": "Pacenote",
+  "description": "Lets an AI use websites for you and remembers the way",
+  "version": "2.0.0",
+  "repository": {
+    "url": "https://github.com/Danadev25L/pacenote",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "pacenote",
+      "version": "2.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

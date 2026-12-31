@@ -1,0 +1,477 @@
+[
+ {
+  "origin": "https://shop.example",
+  "route": {
+   "goal": "Order {item} for {day}",
+   "inputs": {
+    "item": "green tea",
+    "day": "June 14 2027"
+   },
+   "start": "/shop?x=1",
+   "end": {
+    "path": "/thanks",
+    "title": ""
+   },
+   "learned": "2026-12-30",
+   "steps": [
+    {
+     "verb": "click",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "button",
+      "name": "Accept"
+     },
+     "maybe": true
+    },
+    {
+     "verb": "click",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "{item} $4",
+      "section": "",
+      "role": "button",
+      "name": "Add"
+     }
+    },
+    {
+     "verb": "type",
+     "value": "{day:us}",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "textbox",
+      "name": "Day"
+     },
+     "enter": true
+    },
+    {
+     "verb": "type",
+     "value": "{{password}}",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "password",
+      "name": "Password"
+     }
+    },
+    {
+     "verb": "click",
+     "state": "on",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "checkbox",
+      "name": "I \"agree\""
+     }
+    },
+    {
+     "verb": "click",
+     "choose": true,
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "link",
+      "name": "Cheapest: `$4`"
+     }
+    },
+    {
+     "verb": "open",
+     "value": "/find/{item:plus}"
+    },
+    {
+     "verb": "click",
+     "print": {
+      "kind": "control",
+      "css": "iframe#pay >>> body > pay-form >>> button",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "button",
+      "name": "Pay"
+     }
+    },
+    {
+     "verb": "click",
+     "print": {
+      "kind": "control",
+      "css": "my-menu >>> div > span:nth-of-type(2)",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "clickable",
+      "name": ""
+     }
+    },
+    {
+     "verb": "click",
+     "print": {
+      "kind": "control",
+      "css": "body > ul > li:nth-of-type(3) > div > i",
+      "hints": "",
+      "row": "{item} $4",
+      "section": "",
+      "role": "clickable",
+      "name": ""
+     }
+    }
+   ]
+  },
+  "code": "// Order {item} for {day}\n// Learned by Pacenote on 2026-12-30. Works with any Playwright page.\nconst iso = (text) => new Date(`${text} UTC`).toISOString().slice(0, 10);\nconst us = (text) => iso(text).replace(/(\\d+)-(\\d+)-(\\d+)/, '$2/$3/$1');\nconst plus = (text) => encodeURIComponent(text).replace(/%20/g, '+');\n\nexport async function orderFor(page, input = { item: \"green tea\", day: \"June 14 2027\" }) {\n  await page.goto(\"https://shop.example/shop?x=1\");\n  await page.getByRole('button', { name: \"Accept\", exact: true }).first().click({ timeout: 3000 }).catch(() => {});\n  await page.locator('li, tr, article, [role=listitem], [role=row]').filter({ hasText: input.item }).last().getByRole('button', { name: \"Add\", exact: true }).first().click();\n  await page.getByRole('textbox', { name: \"Day\", exact: true }).first().fill(us(input.day));\n  await page.getByRole('textbox', { name: \"Day\", exact: true }).first().press('Enter');\n  await page.getByLabel(\"Password\").first().fill(process.env.PASSWORD);\n  await page.getByRole('checkbox', { name: \"I \\\"agree\\\"\", exact: true }).first().check();\n  // This was a choice for that day: \"Cheapest: `$4`\"\n  await page.getByRole('link', { name: \"Cheapest: `$4`\", exact: true }).first().click();\n  await page.goto(`/find/${plus(input.item)}`);\n  await page.frameLocator(\"iframe#pay\").getByRole('button', { name: \"Pay\", exact: true }).first().click();\n  await page.locator(\"my-menu >> div > span:nth-of-type(2)\").click();\n  await page.locator('li, tr, article, [role=listitem], [role=row]').filter({ hasText: input.item }).last().locator(\"div > i\").first().click();\n  await page.waitForURL((at) => at.pathname === \"/thanks\");\n}\n"
+ },
+ {
+  "origin": "https://shop.example",
+  "route": {
+   "goal": "Return the {thing}, \"quickly\"",
+   "inputs": {
+    "thing": "red shoes",
+    "day": "2027-06-14"
+   },
+   "start": "/a?b=${c}",
+   "end": {
+    "path": "/",
+    "title": "Thanks, {thing}!"
+   },
+   "learned": "2026-12-31",
+   "steps": [
+    {
+     "verb": "type",
+     "value": "{day}",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "date",
+      "name": "From"
+     }
+    },
+    {
+     "verb": "type",
+     "value": "from {day:us} or {day:uk} or {day:eu} or {day:short} to {day:iso}",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "Dates",
+      "role": "textbox",
+      "name": "Until"
+     }
+    },
+    {
+     "verb": "select",
+     "value": "{thing}",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "listbox",
+      "name": "Thing"
+     }
+    },
+    {
+     "verb": "select",
+     "value": "Large",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "combobox",
+      "name": "Size of {thing}"
+     }
+    },
+    {
+     "verb": "select",
+     "value": "Red",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "button",
+      "name": "Colour"
+     },
+     "slow": true
+    },
+    {
+     "verb": "click",
+     "state": "off",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "checkbox",
+      "name": "News"
+     }
+    },
+    {
+     "verb": "click",
+     "state": "on",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "switch",
+      "name": "Fast"
+     }
+    },
+    {
+     "verb": "click",
+     "state": "on",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "radio",
+      "name": "By post"
+     }
+    },
+    {
+     "verb": "doubleclick",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "id=twice",
+      "row": "",
+      "section": "",
+      "role": "button",
+      "name": "Twice"
+     }
+    },
+    {
+     "verb": "hover",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "link",
+      "name": "Menu"
+     }
+    },
+    {
+     "verb": "click",
+     "print": {
+      "kind": "text",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "",
+      "name": "",
+      "text": "Return \"it\" now"
+     }
+    },
+    {
+     "verb": "press",
+     "value": "Control+Enter"
+    },
+    {
+     "verb": "press",
+     "value": "Escape"
+    },
+    {
+     "verb": "wait",
+     "value": "2"
+    },
+    {
+     "verb": "scroll",
+     "value": "down"
+    },
+    {
+     "verb": "scroll",
+     "value": "bottom"
+    },
+    {
+     "verb": "scroll",
+     "value": "up"
+    },
+    {
+     "verb": "back"
+    },
+    {
+     "verb": "forward"
+    },
+    {
+     "verb": "reload"
+    },
+    {
+     "verb": "drag",
+     "print": {
+      "kind": "control",
+      "css": "#card",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "clickable",
+      "name": "Card"
+     },
+     "to": {
+      "kind": "control",
+      "css": "#bin",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "region",
+      "name": "Bin"
+     }
+    },
+    {
+     "verb": "upload",
+     "value": "papers/cv.pdf",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "file",
+      "name": "Your photo"
+     }
+    },
+    {
+     "verb": "click",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "button",
+      "name": "${x}`\\ \"q\" 's' {thing}"
+     },
+     "err": true,
+     "part": [
+      "thing"
+     ]
+    },
+    {
+     "verb": "open",
+     "value": "/{thing:dash}/{thing:low}/{thing:under}?q={thing:url}&r={thing:plus}"
+    },
+    {
+     "verb": "type",
+     "value": "",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "",
+      "section": "",
+      "role": "searchbox",
+      "name": ""
+     },
+     "maybe": true
+    },
+    {
+     "verb": "type",
+     "value": "{{card number}} {thing}",
+     "print": {
+      "kind": "control",
+      "css": "#x",
+      "hints": "",
+      "row": "Pay {thing}",
+      "section": "Pay",
+      "role": "textbox",
+      "name": "Card"
+     }
+    }
+   ]
+  },
+  "code": "// Return the {thing}, \"quickly\"\n// Learned by Pacenote on 2026-12-31. Works with any Playwright page.\nconst iso = (text) => new Date(`${text} UTC`).toISOString().slice(0, 10);\nconst us = (text) => iso(text).replace(/(\\d+)-(\\d+)-(\\d+)/, '$2/$3/$1');\nconst uk = (text) => iso(text).replace(/(\\d+)-(\\d+)-(\\d+)/, '$3/$2/$1');\nconst eu = (text) => iso(text).replace(/(\\d+)-(\\d+)-(\\d+)/, '$3.$2.$1');\nconst short = (text) => us(text).replace(/\\b0/g, '');\nconst dash = (text) => text.replace(/\\s+/g, '-');\nconst low = (text) => text.toLowerCase().replace(/\\s+/g, '-');\nconst under = (text) => text.replace(/\\s+/g, '_');\nconst url = encodeURIComponent;\nconst plus = (text) => encodeURIComponent(text).replace(/%20/g, '+');\n\nexport async function returnTheQuickly(page, input = { thing: \"red shoes\", day: \"2027-06-14\" }) {\n  await page.goto(`https://shop.example/a?b=$${input.c}`);\n  await page.getByLabel(\"From\").first().fill(iso(input.day));\n  await page.getByRole('textbox', { name: \"Until\", exact: true }).first().fill(`from ${us(input.day)} or ${uk(input.day)} or ${eu(input.day)} or ${short(input.day)} to ${iso(input.day)}`);\n  await page.getByRole('listbox', { name: \"Thing\", exact: true }).first().selectOption({ label: input.thing });\n  await page.getByRole('combobox', { name: `Size of ${input.thing}` }).first().selectOption({ label: \"Large\" });\n  await page.getByRole('button', { name: \"Colour\", exact: true }).first().click();\n  await page.getByRole('checkbox', { name: \"News\", exact: true }).first().uncheck();\n  await page.getByRole('switch', { name: \"Fast\", exact: true }).first().check();\n  await page.getByRole('radio', { name: \"By post\", exact: true }).first().check();\n  await page.getByRole('button', { name: \"Twice\", exact: true }).first().dblclick();\n  await page.getByRole('link', { name: \"Menu\", exact: true }).first().hover();\n  await page.getByText(\"Return \\\"it\\\" now\").first().click();\n  await page.keyboard.press(\"Control+Enter\");\n  await page.keyboard.press(\"Escape\");\n  // wait 2\n  // scroll down\n  // scroll bottom\n  // scroll up\n  await page.goBack();\n  // forward \n  // reload \n  await page.getByText(\"Card\", { exact: true }).first().dragTo(page.getByText(\"Bin\", { exact: true }).first());\n  await page.getByLabel(\"Your photo\").first().setInputFiles(\"papers/cv.pdf\");\n  // This was a choice for that day: \"${x}`\\\\ \\\"q\\\" 's' {thing}\"\n  await page.getByRole('button', { name: `$${input.x}\\`\\\\ \"q\" 's' ${input.thing}` }).first().click();\n  await page.goto(`/${dash(input.thing)}/${low(input.thing)}/${under(input.thing)}?q=${url(input.thing)}&r=${plus(input.thing)}`);\n  await page.locator(\"#x\").fill(\"\");\n  await page.locator('li, tr, article, [role=listitem], [role=row]').filter({ hasText: input.thing }).last().getByRole('textbox', { name: \"Card\", exact: true }).first().fill(`{{card number}} ${input.thing}`);\n  await page.waitForURL((at) => at.pathname === \"/\");\n}\n"
+ },
+ {
+  "origin": "https://shop.example",
+  "route": {
+   "goal": "Book a table for {name} with {guests}",
+   "inputs": {
+    "name": "Ana Silva",
+    "guests": "3 guests"
+   },
+   "start": "/form",
+   "answers": false,
+   "end": {
+    "path": "/booked",
+    "title": "Booked"
+   },
+   "learned": "2026-12-31",
+   "uses": 1,
+   "first": {
+    "calls": 4,
+    "cost": 0.005
+   },
+   "steps": [
+    {
+     "verb": "type",
+     "value": "{name}",
+     "print": {
+      "role": "textbox",
+      "name": "Name",
+      "css": "#f > label:nth-of-type(1) > input",
+      "hints": "who",
+      "row": "",
+      "section": "Book a table",
+      "kind": "control"
+     }
+    },
+    {
+     "verb": "select",
+     "value": "{guests}",
+     "print": {
+      "role": "combobox",
+      "name": "Guests",
+      "css": "#f > label:nth-of-type(3) > select",
+      "hints": "guests",
+      "row": "",
+      "section": "Book a table",
+      "kind": "control"
+     }
+    },
+    {
+     "verb": "click",
+     "print": {
+      "role": "button",
+      "name": "Book now",
+      "css": "#f > button",
+      "hints": "",
+      "row": "",
+      "section": "Book a table",
+      "kind": "control"
+     }
+    }
+   ]
+  },
+  "code": "// Book a table for {name} with {guests}\n// Learned by Pacenote on 2026-12-31. Works with any Playwright page.\n\nexport async function bookATableFor(page, input = { name: \"Ana Silva\", guests: \"3 guests\" }) {\n  await page.goto(\"https://shop.example/form\");\n  await page.getByRole('textbox', { name: \"Name\", exact: true }).first().fill(input.name);\n  await page.getByRole('combobox', { name: \"Guests\", exact: true }).first().selectOption({ label: input.guests });\n  await page.getByRole('button', { name: \"Book now\", exact: true }).first().click();\n  await page.waitForURL((at) => at.pathname === \"/booked\");\n}\n"
+ }
+]

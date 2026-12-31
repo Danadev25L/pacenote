@@ -1,0 +1,67 @@
+- generic [active] [ref]:
+  - banner [ref]:
+    - link [ref] [cursor=pointer]:
+      - /url: /
+    - navigation "Main" [ref]:
+      - list [ref]:
+        - listitem [ref]:
+          - link "Sofas" [ref] [cursor=pointer]:
+            - /url: /a
+        - listitem [ref]:
+          - link "Lamps" [ref] [cursor=pointer]:
+            - /url: /b
+    - button "Search" [ref]
+  - main [ref]:
+    - heading "Shop new" [level=1] [ref]
+    - generic [ref]:
+      - heading "Blue mug" [level=3] [ref]
+      - text: $8.00
+      - button "Add" [ref]
+      - button "Compare" [ref]
+    - generic [ref]:
+      - generic [ref]:
+        - text: Email
+        - textbox "Email" [ref]:
+          - /placeholder: you@example.com
+          - text: a@b.c
+      - textbox "Voucher" [ref]
+      - text: Count
+      - spinbutton "Count" [ref]: "2"
+      - generic [ref]:
+        - checkbox "Gift" [checked] [ref]
+        - text: Gift
+      - generic [ref] [cursor=pointer]: Newsletter
+      - combobox "Color" [ref]:
+        - option "Red"
+        - option "Blue" [selected]
+      - textbox "Note" [ref]: hello
+      - textbox [ref]: 2027-01-02
+      - textbox [required] [ref]
+      - button "Send" [disabled] [ref]
+    - table [ref]:
+      - rowgroup [ref]:
+        - row [ref]:
+          - columnheader "Name" [ref]
+          - columnheader "Price" [ref]
+      - rowgroup [ref]:
+        - row [ref]:
+          - cell "Tea" [ref]
+          - cell "$4" [ref]
+        - row [ref]:
+          - cell "Cake" [ref] [cursor=pointer]
+          - cell "—" [ref]
+    - tablist [ref]:
+      - tab "One" [selected] [ref]
+      - tab "Two" [ref]
+    - button "Menu" [expanded] [pressed] [ref]
+    - button "No tab" [ref]
+    - paragraph [ref] [cursor=pointer]: No menu
+    - generic [aria-hidden] [ref]: decoration
+    - button [aria-hidden] [ref]: Ghost
+    - generic [ref]: Only for readers
+    - group [ref]:
+      - generic "More" [ref]
+    - dialog "Cookies" [ref]:
+      - paragraph [ref]: We use cookies.
+      - button "OK" [ref]
+    - generic [ref]: Write here

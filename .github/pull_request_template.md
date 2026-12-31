@@ -5,6 +5,6 @@
 
 
 - [ ] There is a test that fails without this change.
-- [ ] `npm test` passes, with Lightpanda and with `TEST_BROWSER=chrome`.
+- [ ] `cargo test` passes, with Lightpanda and with `TEST_BROWSER=chrome`.
 - [ ] New options and functions are in `docs/api.md`.
 - [ ] Nothing was improved with the websites of the exam (`final`).

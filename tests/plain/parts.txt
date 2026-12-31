@@ -1,0 +1,12 @@
+- generic [ref]:
+  - generic [ref]:
+    - paragraph [ref]: In a part
+    - button "Part" [ref]
+  - iframe [ref]:
+    - /baseURI: {site}/parts
+    - generic [ref]:
+      - paragraph [ref]: In a frame
+      - button "Framed" [ref]
+  - textbox "Name" [active] [ref]
+  - link "Late" [ref] [cursor=pointer]:
+    - /url: https://example.com/a?b=c

@@ -1,8 +1,10 @@
 # Why Pacenote is built this way
 
+> This page still names the files of version 1, which was written in JavaScript. Version 2 is the same design in Rust, and most files have kept their name: `src/notes.js` is `src/notes.rs` now. The page is being rewritten.
+
 Each part tells one decision: what was decided, why, what it costs, and when it would be time to think again. How the parts work is in [architecture.md](architecture.md).
 
-The numbers were measured by us unless another source is named. "The exam" means recorded steps of real people from [Mind2Web](https://huggingface.co/datasets/osunlp/Mind2Web): <!--=exam.steps-->402<!--/--> steps on <!--=exam.sites-->24<!--/--> websites that were kept away until the end, answered by <!--=exam.model-->Claude Haiku 5.5<!--/-->. A step counts as right only if it is the same step the person took, so about half is a normal result. [bench/README.md](../bench/README.md) shows how to repeat it.
+The numbers were measured by us unless another source is named. "The exam" means recorded steps of real people from [Mind2Web](https://huggingface.co/datasets/osunlp/Mind2Web): <!--=exam.steps-->402<!--/--> steps on <!--=exam.sites-->24<!--/--> websites that were kept away until the end, answered by <!--=exam.model-->Claude Haiku 5.5<!--/-->. A step counts as right only if it is the same step the person took, so about half is a normal result. [bench/README.md](https://github.com/Danadev25L/pacenote/tree/v1.0.0/bench) shows how to repeat it.
 
 | | Decision | Main reason |
 |---|---|---|

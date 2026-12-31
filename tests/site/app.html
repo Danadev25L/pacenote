@@ -1,0 +1,38 @@
+<!doctype html><title>App</title><h1>App</h1>
+<iframe src="/x-frame?same"></iframe><iframe src="http://localhost:PORT/x-frame?cross"></iframe>
+<iframe name="sink"></iframe>
+<form id=f method=post action="/x/form-in-frame" target="sink"><input name=a value=1></form>
+<a id=ping href="#here" ping="/x/a-ping">x</a>
+<a id=dl href="/file.zip" download>zip</a>
+<script>
+const here = location.origin, sockets = here.replace('http', 'ws')
+const out = window.out = {}
+const t = async (n, f) => { try { out[n] = String(await f()) } catch (e) { out[n] = 'error ' + e.name } }
+t('post', () => fetch('/x/post-fetch', { method: 'POST' }))
+t('beacon', () => navigator.sendBeacon('/x/post-beacon', 'x'))
+t('worker', () => new Worker('/x-worker.js'))
+t('blob worker', () => new Worker(URL.createObjectURL(new Blob([`fetch('${here}/x/post-blob-worker',{method:'POST'});try{new WebSocket('${sockets}/x/ws-worker')}catch(e){}`]))))
+t('shared worker', () => { const w = new SharedWorker('/x-shared.js'); w.port.start(); w.port.postMessage('go'); return 1 })
+t('service worker', async () => { const r = await Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('never')), 700))]); r.active.postMessage('go'); return 'told' })
+t('socket', () => new Promise((ok, no) => { const w = new WebSocket(`${sockets}/x/ws-page`); w.onopen = () => ok('open'); w.onerror = () => no(new Error('closed')) }))
+t('rtc', async () => { const c = new RTCPeerConnection({ iceServers: [{ urls: 'stun:127.0.0.1:PORT' }] }); c.createDataChannel('x'); await c.setLocalDescription(await c.createOffer()); return 1 })
+t('storage', () => { localStorage.setItem('from', 'hidden page'); localStorage.removeItem('token'); localStorage.other = '1'; return [localStorage.getItem('from'), localStorage.token, localStorage.other, localStorage.length, Object.keys(localStorage).sort()].join('/') })
+t('cookie', () => { document.cookie = 'fromhidden=1; path=/'; return document.cookie })
+t('channel', () => { new BroadcastChannel('c').postMessage('from the hidden page'); return 1 })
+t('idb', () => new Promise((ok, no) => { const o = indexedDB.open('db', 1); o.onupgradeneeded = () => o.result.createObjectStore('s'); o.onerror = () => no(o.error); o.onsuccess = () => { const x = o.result.transaction('s', 'readwrite'); x.objectStore('s').put('hidden', 'who'); x.oncomplete = () => ok('written'); x.onabort = () => no(new Error('aborted')) } }))
+t('later', () => { fetchLater('/x/post-later', { method: 'POST', activateAfter: 0 }); return 1 })
+t('caches', async () => { const c = await caches.open('app'); await c.put('/x', new Response('hidden')); return 1 })
+t('blob file', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['x'])); a.download = 'from-blob.txt'; a.click(); a.dispatchEvent(new MouseEvent('click')); document.body.append(a); a.click(); return 1 })
+t('cookie store', async () => { await cookieStore.set('fromstore', '1'); return 1 })
+t('frames', async () => { let n = 0; const go = () => { n++; requestAnimationFrame(go) }; requestAnimationFrame(go); await new Promise((r) => setTimeout(r, 300)); return n > 3 ? 'drawn' : 'not drawn' })
+t('looked at', () => [document.visibilityState, document.hasFocus(), innerWidth, innerHeight].join('/'))
+t('seen', () => new Promise((ok) => { const o = new IntersectionObserver((l) => ok('observer works')); o.observe(document.querySelector('h1')); setTimeout(() => ok('observer silent'), 700) }))
+t('sound', async () => { const a = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAAAA'); await a.play(); return 'plays' })
+t('read only', async () => { const w = await (await fetch('/tab')).text(); return w.length > 100 })
+f.submit(); ping.click(); dl.click()
+addEventListener('pagehide', () => { navigator.sendBeacon('/x/post-goodbye', 'x'); fetch('/x/post-goodbye-keepalive', { method: 'POST', keepalive: true }) })
+document.addEventListener('visibilitychange', () => navigator.sendBeacon('/x/post-visibility', document.visibilityState))
+let n = 0; setInterval(() => fetch('/x/post-poll?' + n++, { method: 'POST' }).catch(() => {}), 5)
+window.go = () => { const f = document.createElement('iframe'); document.body.append(f); f.contentWindow.open('/popup', '_blank'); f.contentWindow.open('/popup') }
+setTimeout(() => { try { out.confirm = confirm('sure?'); alert('hello') } catch {} }, 100)
+</script>

@@ -1,13 +1,13 @@
 # Functions, options and commands
 
-Everything that Pacenote offers, checked against the code of version 1.0.0. How the parts work together is in [architecture.md](architecture.md).
+Everything that Pacenote offers, checked against the code of version 2.0.0. How the parts work together is in [architecture.md](architecture.md).
 
 - [Command line](#command-line)
 - [Environment variables](#environment-variables)
 - [Files on your computer](#files-on-your-computer)
 - [MCP server](#mcp-server)
 - [Commands that the AI can use](#commands-that-the-ai-can-use)
-- [JavaScript](#javascript)
+- [Rust](#rust)
 
 ## Command line
 
@@ -30,7 +30,7 @@ Put the task in quotes. Without them, a task that begins with a word such as `re
 | `pacenote routes forget <site> [number]` | forgets one way, or all of a website |
 | `pacenote login <address>` | opens a Chrome window where you sign in by hand, and keeps the sign-in |
 | `pacenote install` | fetches Lightpanda now instead of with the first task |
-| `pacenote doctor` | checks Node.js, the browser and the AI. It asks the AI one short question |
+| `pacenote doctor` | checks the browser and the AI. It asks the AI one short question |
 
 ### Options
 
@@ -97,7 +97,7 @@ Looks for AI programs on this computer, shows what it will do, and asks once. Wi
 - **Without a terminal** nobody can be asked, so `setup` only tells what it would do. With `--yes` it does it.
 - **After that,** close the programs completely and start them again.
 
-We tried it on a Mac on December 31, 2026, with Claude Code 2.1.356, Codex 0.179.0, Gemini CLI 0.59.0, and opencode 1.18.31 and 1.19.6. The entries for Cursor, VS Code, Windsurf and Claude Desktop follow the documentation of these programs, but we did not try the programs themselves. Windows and Linux were only tried with made-up programs in the tests.
+We tried it on a Mac on December 31, 2026, with Claude Code 2.1.356, Codex 0.179.0, Gemini CLI 0.59.0 and opencode 1.18.31. The entries for Cursor, VS Code, Windsurf and Claude Desktop follow the documentation of these programs, but we did not try the programs themselves. Windows and Linux were only tried with made-up programs in the tests.
 
 ## Environment variables
 
@@ -119,7 +119,7 @@ We tried it on a Mac on December 31, 2026, with Claude Code 2.1.356, Codex 0.179
 | `APPDATA` | for `setup` on Windows: the folder with the settings of the programs |
 | `NO_COLOR` | no colors in the terminal |
 
-For tests: `TEST_BROWSER` (`lightpanda` or `chrome`). For the measurements: `PACENOTE_BENCH_DATA` (their folder) and `MIND2WEB` (where the recorded tasks are fetched from).
+For the tests there is also `TEST_BROWSER` (`lightpanda` or `chrome`).
 
 ## Files on your computer
 
@@ -193,7 +193,7 @@ Progress of `do_task` is reported if the program asks for it, and a task can be 
 
 ## Commands that the AI can use
 
-The same for the agent, for `browse` and for `parse()`.
+The same for the agent, for `browse` and for `say::parse()`.
 
 | Command | What it does |
 |---|---|
@@ -214,46 +214,68 @@ The same for the agent, for `browse` and for `parse()`.
 | `note: <text>` | something to keep for later pages |
 | `done <answer>`, `fail <why>`, `ask <question>` | the end, or a question to the person. Only for the agent |
 
-## JavaScript
+## Rust
 
-```js
-import { run } from 'pacenote'
+Pacenote is a crate for [tokio](https://tokio.rs) and needs Rust 1.95 or newer:
+
+```bash
+cargo add pacenote --git https://github.com/Danadev25L/pacenote
+cargo add tokio --features macros,rt-multi-thread
 ```
 
-Pacenote is an ES module for Node.js 22 or newer. Types are included.
+```rust
+use pacenote::agent::{Options, run};
 
-### `run(task, options?)` and `Agent`
+#[tokio::main]
+async fn main() -> pacenote::Result<()> {
+    let start = "https://books.toscrape.com".into();
+    let done = run("What is the cheapest travel book?", Options { start, ..Options::default() }).await?;
+    println!("{}", done.answer);
+    Ok(())
+}
+```
 
-`run` does one task and returns a [result](#result). `new Agent(options)` keeps the options, and `agent.run(task)` can be called many times, also at the same time.
+Every part is a module of its own, such as `pacenote::agent`. The headings below name them. The types that all parts share are at the top: `Cmd`, `Error`, `Node`, `Result`, `Snap`, `Spent`, `Verb`, `Where`. This page shows what most programs need, `cargo doc --open` shows everything.
 
-#### Options
+- What talks to a browser or to an AI is `async`.
+- `Browser`, `Page` and `Trails` are handles. A clone is the same browser, page or memory.
+- An `Error` is a sentence for a person. Its field `last` says that trying again would not help.
+- What you hand over as a function is a closure in an `Arc`. If it has something to wait for, it returns a boxed future: `Arc::new(|question| Box::pin(async move { … }))`.
+- Data without a fixed form, such as a schema or a saved sign-in, is a `serde_json::Value`.
 
-| Option | Type | What it does |
+### `agent`
+
+`run(task, options)` does one task and returns [what came of it](#finished). `Agent::new(options)` keeps the options, and `agent.run(task)` can be called many times.
+
+#### `Options`
+
+| Field | Type | What it does |
 |---|---|---|
-| `start` | string | address to begin at |
-| `engine` | `'lightpanda'`, `'chrome'` | which browser to start |
-| `browser` | `Browser` | uses this browser and leaves it open. Otherwise every run starts one and closes it |
-| `page` | `Page` | uses a page that is already open |
-| `state` | object | a saved sign-in, from `page.saveState()` or `loadLogin()` |
-| `ai` | string or object | the AI for normal steps: a name, or the result of `makeAI()` |
-| `strong` | string, object or `false` | the AI for hard moments |
-| `budget` | number | tokens per page, 1000 if not set |
-| `maxSteps` | number | rounds with the AI, 40 if not set |
-| `maxCost` | number | in dollars |
-| `only` | string[] | websites it may visit |
-| `secrets` | object | `{ password: 'value' }` or `{ password: { value, site } }` |
-| `allow` | `'ask'`, `'all'`, `'none'` | paying, deleting, sending, and uploading files that the task does not name. `'ask'` if not set |
-| `confirm` | `({ what, why, url }) => Promise<boolean>` | is asked before a risky action. Without it, `'ask'` means no |
-| `answer` | `(question) => Promise<string>` | answers a question of the AI to the person |
-| `schema` | object | a JSON schema for the answer |
-| `trails` | `Trails` or `false` | the memory. `false` switches it off |
-| `check` | boolean | `false` leaves out the second look |
-| `view` | `(session) => Promise<{ text, whole }>` | shows the AI something else than the notes |
-| `system` | string | replaces the instructions for the AI. Needed together with `view` |
-| `on` | `(event) => void` | [progress](#events) |
-| `signal` | `AbortSignal` | stops the task |
+| `start` | `String` | address to begin at. If it is empty, the task begins on the page that is open |
+| `engine` | `Option<Engine>` | which browser to start |
+| `browser` | `Option<Browser>` | uses this browser and leaves it open. Otherwise every run starts one and closes it |
+| `page` | `Option<Page>` | uses a page that is already open |
+| `state` | `Option<Value>` | a saved sign-in, from `page.save_state()` or `load_login()` |
+| `ai` | `Option<Arc<dyn Ai>>` | the AI for normal steps, see [`ai`](#ai) |
+| `strong` | `Strong` | the AI for hard moments: `Usual`, `Off` or `Given(ai)` |
+| `budget` | `Option<f64>` | tokens per page, 1000 if not set |
+| `max_steps` | `Option<u32>` | rounds with the AI, 40 if not set |
+| `max_cost` | `Option<f64>` | in dollars |
+| `only` | `Vec<String>` | websites it may visit, all if empty |
+| `secrets` | `Vec<Secret>` | `Secret { name, value, site }`. If `site` is `None`, it may only be typed on the website where the task started |
+| `allow` | `Allow` | paying, deleting, sending, and uploading files that the task does not name: `Ask` if not set, `All` or `None` |
+| `confirm` | `Option<AskPerson>` | is asked before a risky action, with `Question { what, why, url }`. Without it, `Allow::Ask` means no |
+| `answer` | `Option<Reply>` | answers a question of the AI to the person |
+| `schema` | `Option<Value>` | a JSON schema for the answer |
+| `trails` | `Memory` | the memory: `Usual`, `Off` or `Given(trails)` |
+| `unchecked` | `bool` | `true` leaves out the second look |
+| `view` | `Option<View>` | shows the AI something else than the notes |
+| `system` | `Option<String>` | replaces the instructions for the AI. Needed together with `view` |
+| `on` | `Option<On>` | hears about the [progress](#event) |
+| `signal` | `Option<CancellationToken>` | stops the task. The type comes from `tokio-util` |
+| `goal` | `Option<String>` | the words of the person, if the task is not in their own words. Only files that are named there may be uploaded without a question |
 
-#### Result
+#### `Finished`
 
 | Field | What it is |
 |---|---|
@@ -262,180 +284,232 @@ Pacenote is an ES module for Node.js 22 or newer. Types are included.
 | `data` | the answer in the form of `schema` |
 | `why` | what went wrong, if `ok` is false |
 | `question` | what the AI needs to know from a person, if it stopped for that |
-| `sure` | did the second look agree? |
+| `sure` | did the second look agree? `None` if there was none |
 | `url` | where it ended |
 | `turns`, `actions` | how often the AI was asked for the next step, and how many actions there were |
-| `spent` | `{ calls, in, out, cost }`: all AI calls, tokens read and written, dollars |
+| `spent` | `Spent { calls, input, output, cost }`: all AI calls, tokens read and written, dollars |
 | `ms` | how long it took |
 | `known` | was the way known from before? |
-| `route` | the way that was learned, or `null` |
-| `trace` | everything that happened, for `report()` |
+| `route` | the way that was learned, if there is one |
+| `trace` | everything that happened, for `trace::report()` |
+| `acts`, `told` | what was done, for the machine and in words |
 
-`run` does not throw if a task fails. It throws if no AI is set up, or if the browser cannot be started.
+A task that fails is no error, it is a `Finished` with `ok: false`. An error means that no other task could be done either: there is no AI, or no browser.
 
-#### Events
+#### `Event`
 
-| `type` | Other fields |
+| `session::Event` | Fields |
 |---|---|
-| `open` | `url` |
-| `think` | `turn`, `model`, `tokens`, `text`: what the AI wants to do |
-| `act` | `ok`, `idle`, `text`: what was done. `idle` means that nothing happened |
-| `info` | `text`, for example that a way is known |
-| `end` | the whole result |
+| `Open` | `url` |
+| `Think` | `turn`, `model`, `tokens`, `text`: what the AI wants to do |
+| `Act` | `ok`, `idle`, `text`: what was done. `idle` means that nothing happened |
+| `Info` | `text`, for example that a way is known |
+| `End` | `ok`, `answer`, `why` |
 
-### `batch(jobs, options?)`
+### `batch`
 
-Does many tasks in one browser and returns the results in the order of the jobs. A job is `{ task, start }` and can have options of its own. The first task of each kind goes ahead and learns the way, the others follow on it.
+`batch(&jobs, many)` does many tasks in one browser and returns a `Vec<Finished>` in the order of the jobs. The first task of each kind goes ahead and learns the way, the others follow on it.
 
-It takes the options of `Agent`, and also `parallel` (4 if not set) and `done(result, job)`, which is called after each task.
+A `Job` is `{ task, o }`, and `o` are the `Options` of this task. `Many` is what all tasks have in common: `parallel` (4 if not set), `browser`, `engine`, `trails`, and `done`, a function that is called after each task with its place in the list and its result.
 
-### `Browser` and `Page`
+### `engine`
 
 | Function | What it does |
 |---|---|
-| `Browser.launch({ browser, path, install, args, say, show, pages })` | starts Lightpanda or Chrome. Without `browser` it is Lightpanda, or Chrome where Lightpanda does not start. `install: false` forbids the download, `pages` says how many pages may be open at once (64 with Lightpanda) |
-| `Browser.connect(url, kind?)` | uses a browser that is already running, by its WebSocket address |
-| `browser.newPage({ state, plain, before, after })` | opens a page with cookies of its own. `plain: true` reads it the way other AI agents see it, without any guesses. `before` and `after` are lists of scripts for every page, run before and after the reader |
+| `Browser::launch(Launch { browser, path, install, args, say, show, pages })` | starts Lightpanda or Chrome. If `browser` is `None` it is Lightpanda, or Chrome where Lightpanda does not start. `install: false` forbids the download. `pages` says how many pages may be open at once, 64 with Lightpanda if not set |
+| `Browser::connect(url, kind)` | uses a browser that is already running, by its WebSocket address |
+| `browser.new_page(Open { state, before, after, plain, gate, sealed, agent })` | opens a page with cookies of its own. `plain: true` reads it the way other AI agents see it, without any guesses. `before` and `after` are scripts for every page, run before and after the reader. `gate` and `sealed` say [what may leave the page](#what-may-leave-a-page) |
 | `browser.close()` | ends the browser |
-| `browser.gone` | true if a browser that was started here has ended |
-| `findChrome()`, `findLightpanda()` | the path of the browser, or `null` |
-| `installLightpanda(say?)` | downloads Lightpanda, checks it, and returns its path |
-| `LIGHTPANDA_VERSION` | `'<!--=lightpanda-->1.0.11<!--/-->'` |
+| `browser.gone()` | true if a browser that was started here has ended |
+| `find_chrome()`, `find_lightpanda()` | the path of the browser, if there is one |
+| `has_lightpanda()` | is there a Lightpanda for this kind of computer? For Windows there is none |
+| `install_lightpanda(say)` | downloads Lightpanda, checks it, and returns its path |
+| `LIGHTPANDA_VERSION` | `"<!--=lightpanda-->1.0.11<!--/-->"` |
 
 | `Page` | What it does |
 |---|---|
-| `goto(url, { timeout })` | opens an address and waits until the page has come to rest. `shop.com` is enough for `https://shop.com`. Returns `{ url, title, status, wall }`. `wall` names a check that wants to know if you are human |
-| `where()` | the same four facts about the page that is open |
-| `index()` | reads the page: the [snapshot](architecture.md#snapshot) that `notes`, `passages` and `outline` need. With `plain: true` it also has `lines`, the page as text in the form of Playwright's snapshots |
-| `settle({ timeout, idle })` | waits until the page has come to rest. `false` if it did not |
+| `goto(url)`, `goto_within(url, ms)` | opens an address and waits until the page has come to rest, 20 seconds at most if nothing else is said. `shop.com` is enough for `https://shop.com`. Returns `Where { url, title, status, wall }`. `wall` names a check that wants to know if you are human |
+| `here()` | the same four facts about the page that is open |
+| `index()` | reads the page: the [snapshot](architecture.md#snapshot) that `notes`, `passages` and `outline` need. With `plain` it also has `lines`, the page as text in the form of Playwright's snapshots |
+| `settle(Settle { timeout, idle, load })` | waits until the page has come to rest. `false` if it did not |
 | `history(step)` | `-1` goes back, `1` goes forward |
-| `eval(function, ...values)` | runs a function in the page and returns plain data |
-| `clickAt(x, y)`, `wheel(x, y, dy)`, `dragTo(from, to)` | the mouse |
-| `press(keys)`, `insert(text)`, `typeSlow(text)` | the keyboard |
-| `setFiles(number, paths)` | files for a file field, by its number in the snapshot |
+| `eval(code)`, `eval_with(function, args)` | runs JavaScript in the page and returns plain data. `args` is a list: `json!([1, 2])` |
+| `point_at(x, y)`, `click_at(x, y)`, `click_with(x, y, Press { double, right })`, `drag(from, to)`, `wheel(x, y, down)` | the mouse |
+| `press(keys)`, `insert(text)`, `type_slow(text)` | the keyboard |
+| `set_files(number, paths)` | files for a file field, by its number in the snapshot |
 | `screenshot()` | a PNG picture. Only useful in Chrome, because Lightpanda draws nothing |
-| `saveState()`, `loadState(state)` | cookies and local storage |
+| `save_state()`, `load_state(state)` | cookies and local storage |
+| `status()`, `header(name)`, `requests()`, `errors()`, `visited()` | what the page has done so far: its HTTP status and headers, the last 200 requests and 50 errors of its scripts, all addresses it was on |
 | `send(method, params)` | any message of the Chrome DevTools Protocol |
-| `halt(why)` | ends everything that waits for this page |
-| `close()` | |
-| `closed` | true if the page was closed, or if its browser has ended |
+| `halt(why)` | ends everything that waits for this page. `halt("")` lets it go on |
+| `close()`, `closed()` | a page is also closed when its last handle is dropped |
 
 These functions of `Page` do not ask the guard. For an agent of your own, use a `Session`.
 
-### `Session` and `Guard`
+#### What may leave a page
+
+A `gate` is asked about every request before it leaves your computer, also about each step of a redirect. It gets `Asks { method, url, headers, body, kind, main }` and returns a `Word`: `Go`, `Stop`, or `Answer { status, headers, body }`, which the page then gets instead of a real answer.
+
+In Chrome some things go around the gate, for example sockets. A page with `sealed: true` does not have them: it opens no sockets and no windows, and no files arrive. In Lightpanda such a page has no frames either.
+
+### `session` and `guard`
 
 A session is one visit to a website, without an AI. It reads, acts, asks the guard and remembers. This is a whole loop:
 
-```js
-import { Browser, Guard, parse, Session, Trails } from 'pacenote'
+```rust
+use std::sync::Arc;
 
-const browser = await Browser.launch()
-const page = await browser.newPage()
-await page.goto('https://books.toscrape.com')
+use pacenote::engine::{Browser, Launch, Open};
+use pacenote::guard::{Allow, Guard, Rules};
+use pacenote::notes::BUDGET;
+use pacenote::say::parse;
+use pacenote::session::{Session, Visit};
+use pacenote::trail::Trails;
 
-const goal = 'What is the cheapest travel book?'
-const guard = new Guard({ start: 'https://books.toscrape.com', allow: 'none' })
-const session = new Session(page, { goal, guard, trails: new Trails() })
-await session.see()
+#[tokio::main]
+async fn main() -> pacenote::Result<()> {
+    let start = "https://books.toscrape.com";
+    let goal = "What is the cheapest travel book?";
+    let browser = Browser::launch(Launch::default()).await?;
+    let page = browser.new_page(Open::default()).await?;
+    page.goto(start).await?;
 
-const view = await session.view({ budget: 1000 })
-const answer = 'click "Travel"'        // here you ask your AI, with view.text
-for (const command of parse(answer).do) await session.act(command, view)
+    let rules = Rules { start: start.into(), goal: goal.into(), allow: Allow::None, ..Rules::default() };
+    let mut session = Session::new(page, Visit {
+        goal: goal.into(),
+        guard: Arc::new(Guard::new(rules)),
+        trails: Some(Trails::default()),
+        ..Visit::default()
+    });
+    session.see().await?;
 
-console.log(session.url())             // …/travel_2/index.html
-await browser.close()
+    let view = session.view(BUDGET);
+    let answer = "click \"Travel\""; // here you ask your AI, with view.text
+    for command in &parse(answer).cmds {
+        let done = session.act(command, Some(&view)).await?;
+        println!("{}", done.say); // clicked "Travel"
+    }
+
+    println!("{}", session.url()); // …/travel_2/index.html
+    browser.close().await;
+    Ok(())
+}
 ```
 
 | `Session` | What it does |
 |---|---|
+| `Session::new(page, Visit { goal, start, guard, trails, on })` | begins a visit. Without `trails` it remembers nothing |
 | `see()` | reads the page again |
-| `view({ budget })` | the notes: `{ text, whole, tokens, controls, seen, left, shown }` |
-| `act(command, view)` | carries out one command, after the guard has said yes. Returns `{ ok, say, why, idle, moved, fresh, text }`: did it work, what happened in one sentence, why not, whether nothing changed, whether another page is open, what is new, and for `read` the text |
-| `text(question, budget)` | the texts of the page about a question |
+| `view(budget)` | the notes: `Notes { text, whole, shown, tokens, controls, seen, left, chance }` |
+| `act(&command, Some(&view))` | carries out one command, after the guard has said yes. The `Outcome` says whether it worked (`ok`), what happened in one sentence (`say`), why not (`why`), whether nothing changed (`idle`), whether another page is open (`moved`), what is new (`fresh`), and for `read` the text (`text`) |
+| `text(question, budget, labels)` | the texts of the page about a question. `labels` are words that probably stand next to the answer, or nothing |
 | `title()`, `url()` | with secrets taken out |
-| `recall()` | is there a way for this task? Returns `{ way, hint }` |
-| `walk()` | walks the known way until its end (`null`) or until an AI is needed (`{ why, order }`) |
+| `recall(ask)` | is there a way for this task? If so, the field `way` is set. Otherwise it returns a hint about a similar task, or an empty text. `ask` can be an AI for tasks that are only phrased differently |
+| `walk()` | walks the known way until its end (`None`) or until an AI is needed (`Halt { why, order }`) |
 | `answer()` | after `walk()`: reads the answer where it stood last time. Trust it only if `sure` is true |
-| `learn({ inputs, answer }, { answer })` | remembers the way. `inputs` is a list of `{ name, value }` |
-| `trace` | the diary, for `report()` |
+| `learn(Some(&Lesson { inputs, .. }), Some(&Gist { answer, .. }))` | remembers the way. `inputs` is a list of `Var { name, value }` |
+| `trace` | the diary, for `trace::report()` |
 
-To learn a way, set `session.startUrl` to the address where it began.
+To learn a way, set the field `start_url` to the address where it began.
 
-| `Guard` | What it does |
+| `guard` | What it does |
 |---|---|
-| `new Guard({ allow, ask, only, secrets, start, goal, how })` | the rules for one task. They mean the same as in the options of `Agent`, `ask` is `confirm`. `goal` is the task: files that it names may be uploaded without a question. `how` is added to a refusal if nobody can be asked, and says what to do then |
-| `address(url)` | empty if this address is allowed, or the reason why not |
-| `check(command, node, where)` | the same for one command |
+| `Guard::new(Rules { allow, ask, only, secrets, start, goal, how })` | the rules for one task. They mean the same as in [`Options`](#options-1), `ask` is `confirm`. `goal` is the task: files that it names may be uploaded without a question. `how` is added to a refusal if nobody can be asked, and says what to do then |
+| `address(url)` | `None` if this address is allowed, or the reason why not |
+| `check(&command, aim, &place)` | the same for one command |
 | `fill(text)`, `hide(text)` | puts the real secrets in, or takes them out |
-| `mask(snapshot)` | takes secrets out of a snapshot and marks texts that give orders |
-| `isPrivate(host)` | a function of its own: is this `localhost` or an address of a private network? |
+| `mask(&mut snapshot)` | takes secrets out of a snapshot and marks texts that give orders |
+| `is_private(host)` | a function of its own: is this `localhost` or an address of a private network? |
 
-### Notes without the rest
-
-| Function | What it does |
-|---|---|
-| `notes(snapshot, { goal, look, budget, history, known })` | the notes of a page. `look` are words that are needed now, on top of the goal. Returns `{ text, whole, tokens, controls, seen, left, shown }` |
-| `BUDGET` | `1000`, the length of the notes in tokens if nothing else is said |
-| `passages(snapshot, question, budget?)` | the texts of a page that are about a question |
-| `outline(snapshot)` | which heading, row and part of the page every entry belongs to |
-| `notesFor(page, { goal, look, budget })` | the notes for a page of Playwright or Puppeteer |
-| `elementAt(page, number)` | the element behind a number in these notes, as a handle of that program |
-| `parse(answer)` | reads the commands in an answer: `{ do, next, note }` |
-| `tell(command, name?)` | the other way round: a command as a short sentence |
-
-### Memory
+### `notes`, `read`, `outline` and `say`
 
 | Function | What it does |
 |---|---|
-| `new Trails(folder?)` | the memory in a folder, `home()` if none is given |
-| `trails.site(host)` | what is known about a website: `{ host, routes, used }` |
-| `trails.match(site, task)` | the way whose words fit the task, or `null` |
-| `trails.near(site, task)` | similar ways, the most similar first |
-| `trails.forget(site, route)`, `trails.save(site)` | takes a way out, and writes the file |
-| `home()` | the folder of Pacenote |
-| `asPlaywright(route, origin)` | a way as the source text of a Playwright script |
-| `loadLogin(address)`, `saveLogin(address, state)` | saved sign-ins |
+| `notes::notes(&snapshot, &Ask { goal, look, history, known, budget, .. })` | the notes of a page. `look` are words that are needed now, on top of the goal. Returns `Notes`, as `view` does |
+| `notes::BUDGET` | `1000.0`, the length of the notes in tokens if nothing else is said |
+| `read::passages(&snapshot, question, budget, labels)` | the texts of a page that are about a question |
+| `outline::outline(&snapshot)` | which heading, row and part of the page every entry belongs to |
+| `say::parse(answer)` | reads the commands in an answer: `Plan { cmds, next, note }` |
+| `say::tell(&command, name)` | the other way round: a command as a short sentence |
+| `say::RULES` | the commands, as the AI is told about them |
 
-### AI
+### `trail`, `login` and `export`
 
 | Function | What it does |
 |---|---|
-| `makeAI(name, { effort, via, patience })` | an AI with one function: `ask({ system, text, images, schema, effort, max, signal })` returns `{ text, json, in, out, cached, cost, ms, model }`. `effort` says how much Claude thinks before it answers, `'low'` if not set. `via` is `'sdk'` or `'cli'`, `patience` the longest wait for one answer in milliseconds, 180,000 if not set |
+| `Trails::default()`, `Trails::new(&folder)` | the memory in the folder of Pacenote, or in one of your own |
+| `trails.hosts()` | all websites it knows |
+| `trails.site(host)` | what is known about a website: `Site { host, routes, used, .. }`. `trail::place(url)` gives you the `host` |
+| `trails.matches(host, task)` | the way whose words fit the task, if there is one |
+| `trails.near(host, task)` | similar ways, the most similar first |
+| `trails.forget(host, &route)`, `trails.save(host)` | takes a way out, and writes the file |
+| `trail::home()` | the folder of Pacenote |
+| `export::as_playwright(&route, origin)` | a way as the source text of a Playwright script |
+| `login::load_login(url)`, `login::save_login(url, &state)` | saved sign-ins |
+
+### `ai`
+
+| Function | What it does |
+|---|---|
+| `make_ai(name, AiOptions { effort, via, patience })` | an AI by its name, the same names as for `--model`. `effort` says how much Claude thinks before it answers, `"low"` if not set. `via` is `Via::Sdk` or `Via::Cli`. `patience` is the longest wait for one answer in milliseconds, 180,000 if not set |
 | `usable(name)` | can this AI be asked without further set-up? |
-| `hasAI()` | the same for the AI of the normal steps |
-| `FAST`, `STRONG` | the names of the two AIs |
-| `readJSON(text)` | the JSON in an answer that may have words around it |
+| `has_ai()` | the same for the AI of the normal steps |
+| `fast()`, `strong()` | the names of the two AIs |
+| `read_json(text)` | the JSON in an answer that may have words around it |
 
-Your own AI is any object with such an `ask`. It has to return `text`, and for a question with a `schema` also `json`. The token numbers and `cost` are only used for counting.
+Your own AI is anything with the trait `Ai`. This one passes every question on, and tells how long it was:
 
-### Other
+```rust
+use std::sync::Arc;
+
+use futures_util::future::BoxFuture;
+use pacenote::ai::{Ai, Answer, Question};
+
+struct Watched(Arc<dyn Ai>);
+
+impl Ai for Watched {
+    fn model(&self) -> &str {
+        self.0.model()
+    }
+    fn ask(&self, q: Question) -> BoxFuture<'_, pacenote::Result<Answer>> {
+        println!("{} is asked {} letters", self.model(), q.text.len());
+        self.0.ask(q)
+    }
+}
+```
+
+An `Answer` needs its `text`, and for a question with a `schema` also `json`. The token numbers and `cost` are only used for counting.
+
+### `trace`, `mcp`, `protocol` and `setup`
 
 | Function | What it does |
 |---|---|
-| `report(trace, { title })` | the replay as an HTML page. Takes one trace or a list of them |
-| `serve(options, { input, output })` | the MCP server, on the standard input and output if nothing else is given |
-| `new Server(options)` | the same without a connection: `receive(message)` takes a message, and `options.send` gets the answers |
-| `talk(make, { input, output })` | connects an MCP server of your own with the program that has started it, until that program hangs up. `make(send)` returns the server |
-| `connect(options)` | what `pacenote setup` does, for any MCP server that is on npm. Returns `{ ok, programs }`, with `{ id, title, state, why, copy }` for each program that was found |
+| `trace::report(&traces, title)` | the replay as an HTML page, for one trace or for several |
+| `mcp::serve(options)` | the MCP server, on the standard input and output |
+| `mcp::Server::new(options, peer)` | the same without a connection, for `Protocol` or `talk` |
+| `protocol::talk(make, input, output)` | connects an MCP server of your own with the program that has started it, until that program hangs up. `make` gets the `Peer` and returns your `Tools` in an `Arc` |
+| `setup::connect(Connect { .. })` | what `pacenote setup` does, for any MCP server. Returns `Connected { ok, programs }`, with `Program { id, title, state, why, copy }` for each program that was found |
 
-The options of `serve` and `Server` are `engine`, `browser`, `budget`, `trails`, `only`, `secrets`, `yes`, `ai`, `strong`, `report`, `state`, `say` and `idle`. `state(address)` returns the saved sign-in for an address. `say(text)` gets news about the browser, such as its download. `idle` says after how many milliseconds without a call the browser is closed, one hour if not set. The others mean the same as in the options of `Agent` and on the command line.
+The options of `mcp` are `engine`, `browser`, `budget`, `trails`, `only`, `secrets`, `yes`, `ai`, `strong`, `report`, `state`, `say` and `idle`. `state` is a function that returns the saved sign-in for an address. `say` gets news about the browser, such as its download. `idle` says after how long without a call the browser is closed, one hour if not set. The others mean the same as in [`Options`](#options-1) and on the command line.
 
-`Protocol` is the base for an MCP server of your own, without anything about browsers:
+An MCP server of your own, without anything about browsers, is anything with the trait `protocol::Tools`:
 
-| `Protocol` | What it does |
+| `Tools` | What it does |
 |---|---|
-| `new Protocol(send, { name, title, version, instructions })` | `send(message)` is called with every message for the other program |
-| `tools` | your tools, each with `name`, `title`, `description`, `inputSchema` and `annotations` |
-| `call(name, args, { signal, say })` | yours to write: does the work of a tool and returns `{ text, bad }`, `bad` if it did not work. `say(text)` reports how far it is |
-| `ask(message, schema)` | shows a question to the person and returns `{ action, content }`. Only if `canAsk` is true |
-| `receive(message)`, `close()` | takes a message, and ends the server. `talk` calls both |
+| `about()` | `About { name, title, version, instructions }` |
+| `tools()` | your tools, each as JSON with `name`, `title`, `description`, `inputSchema` and `annotations` |
+| `call(name, args, call)` | does the work of a tool and returns `Reply::good(text)` or `Reply::bad(text)`. `call.say` reports how far it is, `call.signal` tells when the other program does not want the result any more |
+| `close()` | the other program has hung up. You can leave it out |
 
-`connect` takes these options:
+`Peer` is the program on the other side. `peer.ask(message, schema, &signal, limit)` shows a question to the person there and returns the answer as JSON with `action` and `content`. It only works if `peer.can_ask()` is true.
 
-| Option | What it is |
+`Connect` has these fields:
+
+| Field | What it is |
 |---|---|
 | `name`, `title` | the name of the entry and of the package on npm, and the name for people |
-| `bin`, `args` | the file that starts the server, and what comes after it, `['mcp']` if not set |
+| `bin`, `args` | the program that starts the server, the one that is running if not set, and what comes after it, `mcp` if empty |
 | `only`, `remove`, `print`, `yes`, `npx` | the same as on the command line. `only` is a list of names |
-| `say(text)`, `ask(question)` | where the messages go, and how the person is asked. Without `ask` and `yes` nothing is changed |
+| `say`, `ask` | where the messages go, and how the person is asked. Without `ask` and `yes` nothing is changed |
 | `example` | a sentence to try, shown at the end |
+| `platform`, `home`, `env` | another computer, for tests |

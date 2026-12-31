@@ -1,5 +1,7 @@
 # How Pacenote is built
 
+> This page still names the files of version 1, which was written in JavaScript. Version 2 is the same design in Rust, and most files have kept their name: `src/notes.js` is `src/notes.rs` now. The page is being rewritten.
+
 This page is for people who want to understand the code or change it. How to use Pacenote is in the [README](../README.md). The reasons behind the main decisions are in [decisions.md](decisions.md), and every function and option is in [api.md](api.md).
 
 ## The short version
@@ -49,7 +51,7 @@ Three things are easy to miss:
 | `src/` | The program, one file for each job |
 | `types/` | Types for TypeScript. Not in the repository, `npm run types` makes them from the comments in the code |
 | `test/` | Tests that need no network and no real AI. `site.mjs` is a small website full of traps, `fake.mjs` plays the servers of the AI companies |
-| `bench/` | The measurements and the training of the small model, see [bench/README.md](../bench/README.md) |
+| `bench/` | The measurements and the training of the small model, see [bench/README.md](https://github.com/Danadev25L/pacenote/tree/v1.0.0/bench) |
 | `docs/` | These pages and their pictures. `make.mjs` draws the pictures and sets the PDF |
 
 ### The page

@@ -1,0 +1,21 @@
+- generic [active] [ref]:
+  - img "A" [ref]:
+    - generic [ref]: T
+  - img [ref]:
+    - generic [ref] [cursor=pointer]
+    - generic [ref] [cursor=pointer]: Go
+  - img [ref] [cursor=pointer]
+  - button "Close it" [ref]:
+    - img "Close it" [ref]
+  - button "Pay" [ref] [cursor=pointer]
+  - separator [ref]
+  - button "▶︎Gox" [ref]
+  - button "" [ref]
+  - link "^" [ref] [cursor=pointer]:
+    - /url: "#c"
+    - superscript [ref]:
+      - generic [ref]: ^
+  - button "In nothing" [ref]
+  - generic [ref]:
+    - generic: Loose
+    - text: Fixed

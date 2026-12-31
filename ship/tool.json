@@ -1,0 +1,12 @@
+{
+  "title": "Pacenote",
+  "owner": "Danadev25L",
+  "desc": "Lets an AI use websites for you and remembers the way",
+  "keywords": ["mcp-server", "model-context-protocol", "browser-automation", "web-agent", "ai-agent", "playwright", "claude"],
+  "inside": [],
+  "files": [],
+  "tries": {
+    "doctor": "Memory:",
+    "notes PAGE": "# Green tea"
+  }
+}
