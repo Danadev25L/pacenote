@@ -444,6 +444,15 @@ async fn main() -> pacenote::Result<()> {
 - `browser.new_page(Open { plain: true, ..Open::default() })` reads only what a page says about itself, without the guesses about nameless icons and switches. That shows you how the page looks to other agents.
 - For a loop of your own there are `Browser`, `Session`, `Guard`, `Trails` and `parse`, see [docs/api.md](docs/api.md).
 
+## The other two tools
+
+Pacenote has two sisters. Each of them works alone.
+
+| Tool | What it is for |
+|---|---|
+| [Crowfly](https://github.com/Danadev25L/crowfly) | finds things on websites for AI agents: one question, and the answer is the right button with the way to it |
+| [Unsnag](https://github.com/Danadev25L/unsnag) | shows where AI agents get stuck on your own website, finds the fixes and proves them |
+
 ## More to read
 
 - [How it is built](docs/architecture.md)
