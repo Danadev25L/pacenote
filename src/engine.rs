@@ -79,6 +79,8 @@ pub struct Launch {
     pub path: Option<PathBuf>,
     /// download Lightpanda if it is missing
     pub install: bool,
+    /// How long to wait for that download. After this time the start fails, but the download goes on for the next one.
+    pub patience: Option<Duration>,
     /// more arguments for the program
     pub args: Vec<String>,
     pub say: Option<Say>,
@@ -91,7 +93,7 @@ pub struct Launch {
 
 impl Default for Launch {
     fn default() -> Self {
-        Launch { browser: None, path: None, install: true, args: Vec::new(), say: None, show: false, pages: None }
+        Launch { browser: None, path: None, install: true, patience: None, args: Vec::new(), say: None, show: false, pages: None }
     }
 }
 

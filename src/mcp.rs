@@ -23,7 +23,7 @@ use crate::guard::{Allow, AskPerson, Guard, Question, Rules, Secret, whole};
 use crate::js;
 use crate::notes::{Notes, write};
 use crate::outline::outline;
-use crate::protocol::{About, Call, PATIENCE, Peer, Reply, Tools, talk};
+use crate::protocol::{About, Call, FIRST, PATIENCE, Peer, Reply, Tools, talk};
 use crate::say::{Plan, RULES, parse, tell};
 use crate::session::{Event, Gist, Lesson, Session, Visit, Why, steps};
 use crate::term::count;
@@ -760,7 +760,8 @@ impl Server {
         if let Some(b) = &*place {
             return Ok(b.clone());
         }
-        let new = Browser::launch(Launch { browser: self.o.engine, say: self.o.say.clone(), ..Launch::default() }).await?;
+        let how = Launch { browser: self.o.engine, patience: Some(FIRST), say: self.o.say.clone(), ..Launch::default() };
+        let new = Browser::launch(how).await?;
         Ok(place.insert(new).clone())
     }
 

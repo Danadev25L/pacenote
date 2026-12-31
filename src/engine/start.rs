@@ -8,11 +8,12 @@ use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::process::{Child, Command};
 use tokio::sync::watch;
-use tokio::time::sleep;
+use tokio::time::{sleep, timeout};
 use tokio_util::sync::CancellationToken;
 
+use super::find::so_far;
 use super::wire::Wire;
-use super::{Engine, Launch, find_chrome, find_lightpanda, install_lightpanda, lock};
+use super::{Engine, Launch, Say, find_chrome, find_lightpanda, install_lightpanda, lock};
 use crate::js;
 use crate::types::{Error, Result};
 
@@ -64,11 +65,23 @@ fn free_port() -> Result<u16> {
     Ok(std::net::TcpListener::bind(("127.0.0.1", 0))?.local_addr()?.port())
 }
 
+/// Gets Lightpanda. Whoever cannot wait for it is told how far it is.
+async fn fetched(say: Option<Say>, patience: Option<Duration>) -> Result<PathBuf> {
+    let Some(long) = patience else { return install_lightpanda(say).await };
+    match timeout(long, tokio::spawn(install_lightpanda(say))).await {
+        Ok(done) => done.map_err(|e| Error::new(e.to_string()))?,
+        Err(_) => Err(Error::new(format!(
+            "The browser is still being downloaded: {}. It goes on by itself, so the next try may already work.",
+            so_far()
+        ))),
+    }
+}
+
 async fn lightpanda(o: Launch) -> Result<Started> {
     let path = match o.path.or_else(find_lightpanda) {
         Some(path) => path,
         None if !o.install => return Err(Error::new("Lightpanda is not installed. Run: pacenote install")),
-        None => install_lightpanda(o.say).await?,
+        None => fetched(o.say, o.patience).await?,
     };
     let (port, places) = (free_port()?, o.pages.unwrap_or(64));
     let child = quiet(&path)

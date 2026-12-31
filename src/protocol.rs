@@ -20,6 +20,9 @@ use crate::types::Result;
 
 /// How long a person has time to answer a question
 pub const PATIENCE: Duration = Duration::from_secs(600);
+
+/// How long the first question waits for the browser to be downloaded. Many programs give up after a minute.
+pub const FIRST: Duration = Duration::from_secs(40);
 const VERSIONS: [&str; 4] = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 
 /// How a server introduces itself.
