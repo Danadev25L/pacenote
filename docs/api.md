@@ -353,6 +353,11 @@ A `gate` is asked about every request before it leaves your computer, also about
 
 In Chrome some things go around the gate, for example sockets. A page with `sealed: true` does not have them: it opens no sockets and no windows, and no files arrive. In Lightpanda such a page has no frames either.
 
+Two gaps are known. What goes through them does not ask the gate:
+
+- A click at a point can open a new window. This happens if there is a link with `target="_blank"` in a closed shadow root that stands in the HTML of the page (`shadowrootmode="closed"`).
+- Chrome sends reports about a page if the website asks for them with the header `Reporting-Endpoints`. They name the address of the page.
+
 ### `session` and `guard`
 
 A session is one visit to a website, without an AI. It reads, acts, asks the guard and remembers. This is a whole loop:
