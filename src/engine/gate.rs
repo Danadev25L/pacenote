@@ -13,7 +13,7 @@ use base64::engine::general_purpose::STANDARD;
 use futures_util::FutureExt;
 use futures_util::future::{BoxFuture, join_all};
 use serde_json::{Value, json};
-use tokio::time::sleep;
+use tokio::time::{sleep, timeout};
 
 use super::wire::{Reply, Wire};
 use super::{lock, shown, text};
@@ -51,6 +51,9 @@ pub type Gate = Arc<dyn Fn(Asks) -> BoxFuture<'static, Word> + Send + Sync>;
 const SEAL: &str = concat!("(", include_str!("../../js/seal.js"), ")()");
 /// The same for the workers of a frame of another website
 const SEAL_INNER: &str = concat!("(", include_str!("../../js/seal.js"), ")(true)");
+
+/// So many milliseconds a page may take for its end.
+const LAST: u64 = 5000;
 
 /// Stands at the gate of one page and brings every request to the one who decides.
 pub(super) struct Porter {
@@ -164,7 +167,9 @@ impl Porter {
         let (ear, ours) = (Arc::clone(self), child.clone());
         self.wire.listen(&child, move |method, p| ear.hear(&ours, method, p));
         tokio::spawn(async move {
-            if porter.stand(&child, &kind, inner).await.is_ok() {
+            let ready = porter.stand(&child, &kind, inner).await.is_ok();
+            // Once the gate is shut nobody begins any more.
+            if ready && lock(&porter.held).is_some() {
                 porter.wire.post("Runtime.runIfWaitingForDebugger", Value::Null, Some(&child));
             }
         });
@@ -268,28 +273,82 @@ impl Porter {
         lock(&self.turned).take()
     }
 
-    /// Nothing leaves any more, also not what still waits for a word. When this is done, the page can be closed:
-    /// until then its scripts must not go on, because the gate goes down with the page.
+    /// Nothing leaves any more, also not what still waits for a word. When this is done, the page can be closed.
+    ///
+    /// The gate goes down a moment before the page is gone. In that moment the browser switches the scripts on again, and it lets
+    /// the workers go that were waiting. So everything that could still send something has to end while the gate stands.
     pub async fn shut(&self, session: &str) {
         for (session, id) in lock(&self.held).take().unwrap_or_default() {
             let (method, params) = stop(&id, true);
             self.wire.post(method, params, Some(&session));
         }
-        if self.light {
-            return;
+        if !self.light {
+            // A page that does not answer any more must not hold up the end for ever.
+            let _ = timeout(Duration::from_millis(LAST), self.clear(session)).await;
         }
-        let mut all: Vec<_> = lock(&self.others).clone().into_iter().collect();
-        all.push((session.to_string(), "page".to_string()));
-        join_all(all.iter().map(|(session, kind)| {
-            let (method, params) = match kind.as_str() {
-                "page" | "iframe" => ("Emulation.setScriptExecutionDisabled", json!({ "value": true })),
-                _ => ("Runtime.evaluate", json!({ "expression": "close()" })),
-            };
-            self.wire.send(method, params, Some(session), 1000)
-        }))
-        .await;
+    }
+
+    /// Ends its scripts, then its workers, and at last the page itself.
+    async fn clear(&self, session: &str) {
+        let page = [session.to_string()];
+        let pages = [&self.sessions("iframe")[..], &page].concat();
+        let ask = async |method: &str, params: Value| {
+            join_all(pages.iter().map(|s| self.wire.send(method, params.clone(), Some(s), 2000))).await;
+        };
+        ask("Performance.enable", json!({})).await;
+        // Without scripts nothing new begins, and nobody can object to what follows.
+        ask("Emulation.setScriptExecutionDisabled", json!({ "value": true })).await;
+        pages.iter().for_each(|s| self.halt(s));
+        // Without their page the workers would live on for up to three seconds, and nobody would hear of them. So they end first.
+        let mut told = HashSet::new();
+        while self.working(&pages).await {
+            self.sessions("worker").iter().filter(|w| told.insert(w.to_string())).for_each(|w| self.finish(w));
+            sleep(Duration::from_millis(10)).await;
+        }
+        // The page leaves by itself, together with all that belongs to it. If the browser is sent elsewhere instead, it lets
+        // the old page live on beside the new one for a moment.
+        ask("Page.stopLoading", json!({})).await;
+        ask("Runtime.evaluate", json!({ "expression": "location.replace('about:blank')" })).await;
+        while !self.empty(session).await || self.working(&page).await {
+            sleep(Duration::from_millis(10)).await;
+        }
         // What was sent a moment ago still has to find the gate.
         sleep(Duration::from_millis(50)).await;
+    }
+
+    /// Has the page left for the empty one, and all that belonged to it with it? Or is it gone altogether?
+    async fn empty(&self, session: &str) -> bool {
+        match self.wire.send("Runtime.evaluate", json!({ "expression": "location.href" }), Some(session), LAST).await {
+            Ok(here) => here["result"]["value"] == "about:blank" && lock(&self.others).is_empty(),
+            Err(_) => true,
+        }
+    }
+
+    /// Does a worker still live? One that is off our list can go on for seconds, so the browser is asked how many there are.
+    async fn working(&self, pages: &[String]) -> bool {
+        let all = join_all(pages.iter().map(|s| self.wire.send("Performance.getMetrics", json!({}), Some(s), LAST))).await;
+        let live = |r: &Value| {
+            let all = r["metrics"].as_array().into_iter().flatten();
+            all.filter(|m| m["name"] == "WorkerGlobalScopes").any(|m| m["value"].as_f64() > Some(0.0))
+        };
+        all.iter().any(Result::is_ok) && (!self.sessions("worker").is_empty() || all.iter().flatten().any(live))
+    }
+
+    /// Stops a script that runs in circles. The order counts for the next script too, so there has to be one.
+    fn halt(&self, session: &str) {
+        self.wire.post("Runtime.terminateExecution", json!({}), Some(session));
+        self.wire.post("Runtime.evaluate", json!({ "expression": "0" }), Some(session));
+    }
+
+    /// Ends a worker, whatever it is doing.
+    fn finish(&self, worker: &str) {
+        self.halt(worker);
+        self.wire.post("Runtime.evaluate", json!({ "expression": "close()" }), Some(worker));
+    }
+
+    /// The sessions of its frames of other websites, or of its workers
+    fn sessions(&self, kind: &str) -> Vec<String> {
+        lock(&self.others).iter().filter(|(_, k)| *k == kind).map(|(session, _)| session.clone()).collect()
     }
 
     /// The page is gone, and so are all that belonged to it.

@@ -1,6 +1,6 @@
 [package]
 name = "pacenote"
-version = "2.0.0"
+version = "2.0.1"
 edition = "2024"
 rust-version = "1.95"
 description = "An AI that uses websites for you. It reads short notes instead of whole pages, remembers the way, and repairs it when a site changes."
