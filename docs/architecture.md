@@ -361,7 +361,7 @@ The page could notice this code and lie to it. That is why everything it returns
 
 ## When has a page come to rest?
 
-There is no fixed waiting time. A page is at rest when it is loaded, when no request is open, and when nothing has changed in it for 120 ms. If a request hangs, Pacenote goes on after 2.5 s of silence.
+There is no fixed waiting time. A page is at rest when it is loaded, when no request is open, when it has not asked for another page, and when nothing has changed in it for 120 ms. If a request hangs, Pacenote goes on after 2.5 s of silence.
 
 Some pages never stop moving, for example because of a ticker. What has been moving for a few seconds does not count any more, unless it gets longer: then somebody is still writing. In any case Pacenote goes on after 6 s, and after 20 s if it has just opened an address.
 

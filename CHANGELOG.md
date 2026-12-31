@@ -2,12 +2,13 @@
 
 ## 2.0.2
 
-Repairs for slow and shaky internet lines. Lightpanda is about 90 MB, and the first download could be a problem there.
+Repairs for slow internet lines and for busy computers.
 
-- **A download that breaks off goes on where it was.** Before, it began again from zero. What has arrived is kept, also if you stop the program. Several programs share one download.
+- **A download that breaks off goes on where it was.** Lightpanda is about 90 MB. Before, it began again from zero. What has arrived is kept, also if you stop the program. Several programs share one download.
 - **An AI does not wait for ever.** If the browser is not there yet, its first question gets an answer after 40 seconds: how much has arrived, and that it goes on by itself. Many AI programs stop a tool after a minute and then only show an error.
 - **`pacenote setup` downloads the browser as well**, so that the first question does not have to wait for it.
 - `pacenote install` shows how far it is.
+- **In Chrome, a click that opens a page is no longer over too early.** After a page has asked for another one, a busy Chrome can need a moment before it starts to load it. In that moment Pacenote could think that the click had done nothing, and an AI might have clicked a second time. Now it waits for that moment, up to 2.5 seconds.
 
 ## 2.0.1
 

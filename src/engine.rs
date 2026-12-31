@@ -277,7 +277,7 @@ struct Seen {
     visited: Vec<String>,
     /// how many documents there were
     docs: u64,
-    /// the requests that are still running
+    /// the requests that are still running, and the frames that have asked for another page
     busy: HashSet<String>,
     /// when a request began or ended the last time
     quiet: Option<Instant>,
@@ -323,7 +323,18 @@ impl Seen {
                     self.visited.push(url.to_string());
                 }
             }
+            // The page has asked for another one. On a busy computer it takes a while until the browser begins to load that,
+            // and until then nothing else would show that the click has done something.
+            "Page.frameRequestedNavigation" if p["disposition"] == "currentTab" => {
+                self.busy.insert(text(&p["frameId"]).to_string());
+                self.quiet = Some(Instant::now());
+            }
+            "Page.frameNavigated" => _ = self.busy.remove(text(&p["frame"]["id"])),
+            "Page.frameStoppedLoading" | "Page.frameDetached" => _ = self.busy.remove(text(&p["frameId"])),
             "Network.requestWillBeSent" => {
+                if is(&["Document"]) {
+                    self.busy.remove(text(&p["frameId"]));
+                }
                 if is(&["XHR", "Fetch", "Document", "Script", "Stylesheet"]) {
                     self.busy.insert(id.to_string());
                     self.quiet = Some(Instant::now());
@@ -1045,5 +1056,35 @@ impl Calm {
     fn wait(&self, idle: u64) -> u64 {
         let next = if self.due == 0.0 { idle as f64 - self.idle } else { self.due };
         next.clamp(20.0, 120.0) as u64
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_page_that_has_asked_for_another_one_is_waited_for() {
+        let mut seen = Seen::new();
+        let mut hear = |method: &str, p: Value| {
+            seen.hear(method, &p);
+            seen.busy.len()
+        };
+        let asks = |to: &str| json!({ "frameId": "main", "reason": "formSubmissionGet", "url": "/booked", "disposition": to });
+        assert_eq!(hear("Page.frameRequestedNavigation", asks("newTab")), 0, "another page");
+        assert_eq!(hear("Page.frameRequestedNavigation", asks("currentTab")), 1);
+        let xhr = json!({ "requestId": "1", "frameId": "main", "type": "XHR", "request": { "method": "GET", "url": "/x" } });
+        assert_eq!(hear("Network.requestWillBeSent", xhr), 2, "that is not what was asked for");
+        assert_eq!(hear("Network.loadingFinished", json!({ "requestId": "1" })), 1);
+        let begins = json!({ "requestId": "2", "frameId": "main", "type": "Document", "request": { "method": "GET", "url": "/booked" } });
+        assert_eq!(hear("Network.requestWillBeSent", begins), 1, "it loads");
+        assert_eq!(hear("Network.loadingFinished", json!({ "requestId": "2" })), 0);
+        // What the browser refuses to load is not waited for, and neither is a frame that is gone.
+        hear("Page.frameRequestedNavigation", asks("currentTab"));
+        assert_eq!(hear("Page.frameStoppedLoading", json!({ "frameId": "main" })), 0);
+        hear("Page.frameRequestedNavigation", json!({ "frameId": "ad", "disposition": "currentTab" }));
+        assert_eq!(hear("Page.frameDetached", json!({ "frameId": "ad" })), 0);
+        hear("Page.frameRequestedNavigation", json!({ "frameId": "ad", "disposition": "currentTab" }));
+        assert_eq!(hear("Page.frameNavigated", json!({ "frame": { "id": "ad", "parentId": "main", "url": "about:blank" } })), 0);
     }
 }

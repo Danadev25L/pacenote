@@ -96,6 +96,21 @@ fn fills_in_and_sends_a_form() {
 }
 
 #[test]
+fn a_click_is_not_over_before_the_page_it_opens_is_there() {
+    site::run(async {
+        // Chrome needs a moment until it begins to load what the page has asked for, now and then a long one.
+        for round in 0..25 {
+            let mut go = on("/form").await;
+            go.act("type <Name> Ada").await;
+            let r = go.act("click <Book now>").await;
+            assert!(r.moved, "round {round}: still at {}", r.here.url);
+            has(&r.here.url, "booked?who=Ada");
+            go.page.close().await;
+        }
+    });
+}
+
+#[test]
 fn enter_sends_a_form() {
     site::run(async {
         let r = on("/form").await.act("type <Name> Bo +enter").await;
