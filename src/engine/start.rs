@@ -121,6 +121,8 @@ async fn chrome(o: Launch) -> Result<Started> {
         .args(["--disable-sync", "--mute-audio", "--window-size=1280,800"])
         // It would send reports about a page to the website by itself, also after the page is closed.
         .arg("--disable-features=Reporting,DocumentReporting,NetworkErrorLogging")
+        // Without this, `<link rel=prerender>` lets Chrome load an address in a hidden page of its own, which never comes to a gate.
+        .arg("--enable-features=NoStatePrefetchHoldback")
         .args(o.args)
         .arg("about:blank")
         .spawn()
