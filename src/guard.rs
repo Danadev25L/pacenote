@@ -131,12 +131,19 @@ pub struct Asked {
 pub type AskPerson = Arc<dyn Fn(Question) -> BoxFuture<'static, Option<bool>> + Send + Sync>;
 
 /// A password or another text that the AI must not see
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Default)]
 pub struct Secret {
     pub name: String,
     pub value: String,
     /// The website it belongs to. An empty one means that it may not be typed anywhere, none at all: only where the task started.
     pub site: Option<String>,
+}
+
+/// Without the value, because such lines end up in logs.
+impl std::fmt::Debug for Secret {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Secret").field("name", &self.name).field("site", &self.site).finish_non_exhaustive()
+    }
 }
 
 /// What a guard has to know

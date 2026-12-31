@@ -119,6 +119,8 @@ async fn chrome(o: Launch) -> Result<Started> {
         // Without these three, Chrome puts a page to sleep as soon as the window of another page lies over it. Then every move of the mouse takes 5 seconds.
         .args(["--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding", "--disable-background-timer-throttling"])
         .args(["--disable-sync", "--mute-audio", "--window-size=1280,800"])
+        // It would send reports about a page to the website by itself, also after the page is closed.
+        .arg("--disable-features=Reporting,DocumentReporting,NetworkErrorLogging")
         .args(o.args)
         .arg("about:blank")
         .spawn()

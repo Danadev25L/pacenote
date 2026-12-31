@@ -182,27 +182,41 @@ function seal(inner) {
     const real = HTMLFormElement.prototype[name];
     if (real) put(HTMLFormElement.prototype, name, function (...a) { tame(this); if (a[0]) tame(a[0]); if (!sends(this, a[0])) real.apply(this, a); });
   });
-  for (const kind of ['HTMLAnchorElement', 'HTMLAreaElement']) part(() => {
+  // A click that a script makes on something in a link: only here it is certain what it is made on.
+  part(() => {
     const send = EventTarget.prototype.dispatchEvent;
-    put(G[kind].prototype, 'dispatchEvent', function (e) { return /^(aux)?click$/.test(e?.type) && tame(this, e) ? true : send.call(this, e); });
+    put(EventTarget.prototype, 'dispatchEvent', function (e) { return /^(aux)?click$/.test(e?.type) && tame(this, e) ? true : send.call(this ?? G, e); });
   });
-  const pressed = (e) => { if (tame(e.composedPath().find((x) => x.localName), e)) e.preventDefault(); };
+  // The link may be around the web component in which something is pressed, so all of the way counts.
+  const pressed = (e) => { if (e.composedPath().filter((x) => x.localName).some((x) => tame(x, e))) e.preventDefault(); };
+  // Enter and the space bar press what has the focus. If that lies in a closed shadow root, only the element around it can be
+  // seen from here. By itself such an element does nothing with these keys, so the browser does nothing, and the page may go on.
+  const ROOMY = /-|^(article|aside|blockquote|body|div|footer|h[1-6]|header|main|nav|p|section|span)$/;
+  const keyed = (e) => {
+    const el = e.composedPath()[0];
+    if (!/^(Enter| )$/.test(e.key) || !ROOMY.test(el?.localName) || el.isContentEditable) return;
+    e.preventDefault();
+    let said = false;
+    Object.defineProperties(e, { defaultPrevented: { get: () => said }, preventDefault: { value: () => { said = true; } } });
+  };
   const sent = (e) => { tame(e.target); tame(e.submitter); if (sends(e.target, e.submitter)) e.preventDefault(); };
   const played = (e) => { e.target.pause?.(); };
   // The page does not hear that it is closed. What it sends at that moment would leave when nobody stands at the gate any more.
   const deaf = (e) => { if (e.type !== 'visibilitychange' || D.visibilityState === 'hidden') e.stopImmediatePropagation(); };
-  const ears = { click: pressed, auxclick: pressed, submit: sent, play: played, pagehide: deaf, beforeunload: deaf, unload: deaf, visibilitychange: deaf, freeze: deaf };
+  const ears = { click: pressed, auxclick: pressed, keydown: keyed, submit: sent, play: played, pagehide: deaf, beforeunload: deaf, unload: deaf, visibilitychange: deaf, freeze: deaf };
   const add = G.EventTarget.prototype.addEventListener;
   const listen = () => { for (const name in ears) add.call(G, name, ears[name], true); };
   part(listen);
-  // From outside nobody sees what is pressed in a closed shadow root, so there is an ear inside too. (Chrome also has the header of the gate.)
+  // From outside nobody sees what is pressed in a closed shadow root, so there is an ear inside too.
+  const inside = (root) => { if (root) for (const name of ['click', 'auxclick', 'keydown', 'submit']) add.call(root, name, ears[name], true); return root; };
   part(() => {
     const real = Element.prototype.attachShadow;
-    put(Element.prototype, 'attachShadow', function (how) {
-      const root = real.call(this, how);
-      for (const name of ['click', 'auxclick', 'submit']) add.call(root, name, ears[name], true);
-      return root;
-    });
+    put(Element.prototype, 'attachShadow', function (how) { return inside(real.call(this, how)); });
+  });
+  // One that stands in the HTML of the page is not made by a script, but this is how a script gets at it.
+  for (const [Kind, name] of [[G.ElementInternals, 'shadowRoot'], [G.Element, 'shadowRoot']]) part(() => {
+    const { get } = Object.getOwnPropertyDescriptor(Kind.prototype, name);
+    Object.defineProperty(Kind.prototype, name, { get() { return inside(get.call(this)); }, configurable: true, enumerable: true });
   });
   // Another program of this computer, such as the one for mail, must not start.
   const elsewhere = (url) => /^[a-z][\w+.-]*:/i.test(url) && !/^(https?|about|blob|data|javascript):/i.test(url);

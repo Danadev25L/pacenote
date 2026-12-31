@@ -611,7 +611,11 @@ impl Hands {
             if !why.is_empty() {
                 return did_not(why);
             }
-            page.call("poke", json!([node.i])).await?;
+        }
+        // In a sealed page the thing itself is pressed, and not what lies under the mouse: that may be a locked part of the
+        // thing, and a link in there could open a window that nobody watches.
+        if page.sealed() || !at.covered.is_empty() {
+            page.call("poke", json!([node.i, double])).await?;
             return did();
         }
         // Under the mouse things can move: a row shows its delete button, and everything else makes room.
@@ -625,7 +629,7 @@ impl Hands {
         page.click_with(at.x, at.y, Press { double, ..Default::default() }).await?;
         // If the page is gone or changing, the click clearly arrived.
         if page.call("landed", json!([])).await.is_ok_and(|landed| landed == false) {
-            let _ = page.call("poke", json!([node.i])).await;
+            let _ = page.call("poke", json!([node.i, double])).await;
         }
         did()
     }

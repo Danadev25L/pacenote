@@ -1006,17 +1006,21 @@ function pageScript() {
     for (const t of ['pointerover', 'mouseover', 'pointerenter', 'mouseenter', 'pointermove', 'mousemove']) el?.dispatchEvent(new (t.startsWith('pointer') && window.PointerEvent ? PointerEvent : MouseEvent)(t, { bubbles: !t.endsWith('enter'), cancelable: true, composed: true, view: window }));
   }
 
-  /** A click made by script, with every event a real click would send. */
-  function poke(n) {
+  /** A click made by script, with every event a real click would send. `twice`: a double click */
+  function poke(n, twice) {
     const el = elementOf(n);
     aim = null;
     begin();
     if (!el) return false;
     const o = { bubbles: true, cancelable: true, composed: true, view: window, button: 0 };
-    for (const t of ['pointerover', 'mouseover', 'pointerdown', 'mousedown']) el.dispatchEvent(new (t.startsWith('pointer') && window.PointerEvent ? PointerEvent : MouseEvent)(t, o));
-    el.focus?.();
-    for (const t of ['pointerup', 'mouseup']) el.dispatchEvent(new (t.startsWith('pointer') && window.PointerEvent ? PointerEvent : MouseEvent)(t, o));
-    el.click?.();
+    const tell = (...types) => { for (const t of types) el.dispatchEvent(new (t.startsWith('pointer') && window.PointerEvent ? PointerEvent : MouseEvent)(t, o)); };
+    for (let k = 0; k < (twice ? 2 : 1); k++) {
+      tell('pointerover', 'mouseover', 'pointerdown', 'mousedown');
+      el.focus?.();
+      tell('pointerup', 'mouseup');
+      el.click?.();
+    }
+    if (twice) tell('dblclick');
     return true;
   }
 

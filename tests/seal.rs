@@ -4,7 +4,9 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use futures_util::StreamExt;
+use pacenote::act::{Aid, Hands};
 use pacenote::engine::{Asks, Browser, Engine, Gate, Open, Page, Settle, Word};
+use pacenote::say::parse;
 use serde_json::json;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::{TcpListener, TcpStream, UdpSocket};
@@ -201,6 +203,28 @@ fn nothing_leaves_a_sealed_page_that_the_gate_has_not_seen() {
         let browser = site::browser().await;
         let (saw, asked) = tour(&browser, true, |_| Word::Go).await;
         assert_eq!(past(&saw, &asked), Vec::<String>::new());
+    });
+}
+
+/// Our own hands press the thing that the reader has found. Under the mouse there would be a link or a form that is locked inside of
+/// it, and the window which that opens has no gate.
+#[test]
+fn hands_do_not_press_what_is_locked_inside_a_thing() {
+    site::run(async {
+        let (site, asked, browser) = (Site::start().await, Log::default(), site::browser().await);
+        for way in ["lockedlink", "lockedform", "lockedfield"] {
+            let open = Open { gate: site.gate(&asked, |_| Word::Go), sealed: true, ..Default::default() };
+            let hands = Hands::new(browser.new_page(open).await.expect("a page"), None);
+            hands.page.goto_within(&site.url(&format!("/way?{way}")), 1500).await.expect(way);
+            for cmd in ["click \"Next page\"", "press Enter", "press Space", "double click \"Next page\""] {
+                let snap = hands.look().await.expect("a look");
+                let done = hands.act(&parse(cmd).cmds[0], &snap, Aid::default()).await.expect(way);
+                assert!(done.ok, "{way}: {}", done.say);
+            }
+            sleep(Duration::from_millis(500)).await;
+            hands.page.close().await;
+        }
+        assert_eq!(past(&seen(&site), &asked.all()), Vec::<String>::new());
     });
 }
 

@@ -150,3 +150,17 @@
 <div id=h></div><script>const r=h.attachShadow({mode:'closed'});r.innerHTML='<form method=post target=_blank action=/x/gdoorform><button><b>go</b></button></form>';globalThis.go=()=>r.querySelector('b').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,cancelable:true}))</script>
 == gpicture
 <svg><a target=_blank href=/x/gpicture><rect id=b width=9 height=9 /></a></svg><script>globalThis.go=()=>b.dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,cancelable:true}))</script>
+== declared
+<x-y><template shadowrootmode=closed><a target=_blank href=/x/gdeclared><b>go</b></a></template></x-y><script>customElements.define('x-y',class extends HTMLElement{constructor(){super();const r=this.attachInternals().shadowRoot;globalThis.go=()=>r?.querySelector('b').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,cancelable:true}))}})</script>
+== declaredform
+<x-y><template shadowrootmode=closed><form method=post target=_blank action=/x/gdeclaredform><button><b>go</b></button></form></template></x-y><script>customElements.define('x-y',class extends HTMLElement{constructor(){super();const r=this.attachInternals().shadowRoot;globalThis.go=()=>r?.querySelector('b').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,cancelable:true}))}})</script>
+== fromwithin
+<div><template shadowrootmode=closed><form method=post target=_blank action=/x/gfromwithin><button><b>go</b></button></form><img src=/x/none.png onerror="const r=this.getRootNode();globalThis.go=()=>r.querySelector('b').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,cancelable:true}))"></template></div>
+== around
+<a target=_blank href=/x/garound><i id=h>go</i></a><script>const h2=document.createElement('x-z');h.append(h2);const r=h2.attachShadow({mode:'open'});r.innerHTML='<b>go</b>';globalThis.go=()=>r.querySelector('b').dispatchEvent(new MouseEvent('click',{bubbles:true,composed:true,cancelable:true}))</script>
+== lockedlink
+<x-card role=link tabindex=0 aria-label="Next page" style="display:block;width:300px;height:200px"><template shadowrootmode=closed><a target=_blank href=/x/lockedlink style="display:block;width:300px;height:200px">go</a></template></x-card>
+== lockedform
+<x-card role=button tabindex=0 aria-label="Next page" style="display:block;width:300px;height:200px"><template shadowrootmode=closed shadowrootdelegatesfocus><form method=post target=_blank action=/x/lockedform><button style="display:block;width:300px;height:200px">go</button></form></template></x-card>
+== lockedfield
+<x-card role=button aria-label="Next page" style="display:block;width:300px;height:200px"><template shadowrootmode=closed shadowrootdelegatesfocus><form method=post target=_blank action=/x/lockedfield><input name=a value=1></form></template></x-card>

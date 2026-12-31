@@ -401,6 +401,7 @@ struct Tab {
     browser: Browser,
     no: u64,
     plain: bool,
+    sealed: bool,
     wire: Wire,
     seen: Arc<Mutex<Seen>>,
     /// its session, and the browser context that holds its cookies
@@ -421,6 +422,7 @@ impl Tab {
             browser,
             no,
             plain: o.plain,
+            sealed: o.sealed,
             wire,
             seen: Arc::new(Mutex::new(Seen::new())),
             session: OnceLock::new(),
@@ -656,6 +658,11 @@ impl Page {
     /// Was it opened with `plain`?
     pub fn plain(&self) -> bool {
         self.0.plain
+    }
+
+    /// Was it opened with `sealed`?
+    pub fn sealed(&self) -> bool {
+        self.0.sealed
     }
 
     fn seen(&self) -> MutexGuard<'_, Seen> {

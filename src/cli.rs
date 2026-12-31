@@ -72,6 +72,8 @@ Options
   --no-check             skips the second look at the result
   --no-login             does not use a saved sign-in
   --quiet                prints only the answer
+
+Made by Dana Bestun, https://github.com/Danadev25L/pacenote
 "#,
         fast(),
         strong()
