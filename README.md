@@ -55,6 +55,8 @@ This is real output with long lines shortened. The second time, Pacenote clicks 
 
 <a href="docs/film.mp4"><img alt="A short film of Pacenote at work. Click to see all of it." src="docs/img/film.webp"></a>
 
+<sub>The command at the end of the film, `npx pacenote`, does not work yet, because Pacenote is not on npm. Please install it like this:</sub>
+
 ## Install
 
 Pacenote is one program. It needs no Node.js, and it fetches its browser itself.
