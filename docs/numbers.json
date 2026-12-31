@@ -1,7 +1,7 @@
 {
   "about": "All measured numbers of the pictures, the docs and the PDF. After a new measurement: change them here and run `node docs/make.mjs`. The example in the picture `notes` is not here, the script works it out itself.",
   "same": {
-    "what": "Version 2 compared with version 1. The same recorded pages were given to both, and the notes had to be the same, letter for letter. All other numbers in this file were measured with version 1.",
+    "what": "Version 2 compared with version 1. The same recorded pages were given to both, and the notes had to be the same, letter for letter. All other numbers in this file were measured with version 1, except `speed.waiting.two`.",
     "pages": 2576,
     "notes": 10301
   },
@@ -143,7 +143,7 @@
     "third": "83.7"
   },
   "speed": {
-    "what": "On one Mac, from the fastest to the slowest try. Times in milliseconds, memory in megabytes. `notes`: only choosing and writing the notes. `pages`: 50 empty pages opened at once, nothing is loaded in them. `gone`: until no browser is left after the program was ended.",
+    "what": "On one Mac, from the fastest to the slowest try. Times in milliseconds, memory in megabytes. `notes`: only choosing and writing the notes. `pages`: 50 empty pages opened at once, nothing is loaded in them. `gone`: until no browser is left after the program was ended. `waiting`: the MCP server while nobody asks it, without a browser, version 1 (`one`) and version 2 (`two`), three tries each.",
     "notes": [
       21,
       30
@@ -170,7 +170,17 @@
     "gone": [
       5,
       80
-    ]
+    ],
+    "waiting": {
+      "one": [
+        45.1,
+        51.7
+      ],
+      "two": [
+        5.9,
+        6.5
+      ]
+    }
   },
   "example": {
     "what": "One of the live tasks, as it ran.",

@@ -1,10 +1,8 @@
 # Why Pacenote is built this way
 
-> This page still names the files of version 1, which was written in JavaScript. Version 2 is the same design in Rust, and most files have kept their name: `src/notes.js` is `src/notes.rs` now. The page is being rewritten.
-
 Each part tells one decision: what was decided, why, what it costs, and when it would be time to think again. How the parts work is in [architecture.md](architecture.md).
 
-The numbers were measured by us unless another source is named. "The exam" means recorded steps of real people from [Mind2Web](https://huggingface.co/datasets/osunlp/Mind2Web): <!--=exam.steps-->402<!--/--> steps on <!--=exam.sites-->24<!--/--> websites that were kept away until the end, answered by <!--=exam.model-->Claude Haiku 5.5<!--/-->. A step counts as right only if it is the same step the person took, so about half is a normal result. [bench/README.md](https://github.com/Danadev25L/pacenote/tree/v1.0.0/bench) shows how to repeat it.
+The numbers were measured by us unless another source is named, and with version 1 unless something else is said. Version 2 writes the same notes, so they still hold: [part 9](#9-one-program-in-rust) says how we checked that. "The exam" means recorded steps of real people from [Mind2Web](https://huggingface.co/datasets/osunlp/Mind2Web): <!--=exam.steps-->402<!--/--> steps on <!--=exam.sites-->24<!--/--> websites that were kept away until the end, answered by <!--=exam.model-->Claude Haiku 5.5<!--/-->. A step counts as right only if it is the same step the person took, so about half is a normal result. [bench/README.md](https://github.com/Danadev25L/pacenote/tree/v1.0.0/bench) shows how to repeat it.
 
 | | Decision | Main reason |
 |---|---|---|
@@ -16,7 +14,7 @@ The numbers were measured by us unless another source is named. "The exam" means
 | 6 | [An own MCP server](#6-an-own-mcp-server) | the notes go to the AI once, after that only what is new |
 | 7 | [A small AI first, a strong one when stuck](#7-a-small-ai-first-a-strong-one-when-stuck) | most steps are easy, and the strong AI costs <!--=times(strong.in, small.in)-->40<!--/--> times as much |
 | 8 | [Commands as lines, not as JSON](#8-commands-as-lines-not-as-json) | fewer tokens, and small AI models get them right |
-| 9 | [Plain JavaScript without a build step](#9-plain-javascript-without-a-build-step) | what you read is what runs |
+| 9 | [One program in Rust](#9-one-program-in-rust) | nothing else has to be installed, and it needs little memory while it waits |
 
 ## 1. Notes instead of whole pages
 
@@ -63,10 +61,10 @@ Somebody who cannot see a page does not know which words are on it. The search t
 
 - **It is fast and free.** Writing the notes for a page took <!--=span(speed.notes)-->21 to 30<!--/--> ms on our computer. Asking an AI to shorten the page would cost another call for each step, and the AI would have to read the whole page for it, which is just what we want to avoid.
 - **It can be explained.** Every weight has a name. If a control is missing in the notes, you can add up by hand why. The picture in [architecture.md](architecture.md#from-a-page-to-its-notes) does that for one link.
-- **It is small.** The weights are one line in `src/model.js`. There is no file to download, no other library, and it works the same on every computer.
+- **It is small.** The weights are a short list in `src/model.rs`. There is no file to download, no other library, and it works the same on every computer.
 - **It is good enough.** With 1,000 tokens, the control that the person used is in the notes in <!--=cover[1000]-->95.1<!--/--> % of <!--=cover.steps-->671<!--/--> steps on the websites of the exam.
 
-**What it costs.** The model compares words. It knows that "basket" and "cart" are the same because a list says so (`words.js`), not because it understands them. The lists are mostly English.
+**What it costs.** The model compares words. It knows that "basket" and "cart" are the same because a list says so (`words.rs`), not because it understands them. The lists are mostly English.
 
 **Think again when** the right control is missing more often on websites in other languages. The first step would then be longer word lists, the second a small language model for word meanings.
 
@@ -89,7 +87,7 @@ Three details matter more than the idea itself:
 - **A way knows what it does not know.** Choices of that day, such as the cheapest offer, are marked, and the AI is asked again. A recorder would press the old offer.
 - **A broken step is healed, not the whole way thrown away.** The AI does the one step, and the way goes on.
 
-**What it costs.** A way can be right in form and wrong in content, for example if a website keeps its buttons but changes what they do. That is why the guard checks known steps too, and why an answer is read from the page of today and never from the memory. The files in `~/.pacenote` also tell which tasks were done on which websites, so only you can read them.
+**What it costs.** A way can be right in form and wrong in content, for example if a website keeps its buttons but changes what they do. That is why the guard checks known steps too, and why an answer is read from the page of today and never from the memory. The files in `~/.pacenote` also tell which tasks were done on which websites. So on macOS and Linux they are made in such a way that only you can read them.
 
 **Think again when** a remembered way does the wrong thing and nobody notices. One real case of that would be a reason to look at every known way with an AI at the end.
 
@@ -103,14 +101,15 @@ Three details matter more than the idea itself:
 - It starts in <!--=span(speed.start)-->51 to 66<!--/--> ms.
 - It needs <!--=speed.memory.one-->36.6<!--/--> MB of memory for one page, and <!--=speed.memory.eight-->160<!--/--> MB for eight live websites at the same time.
 
-It is one file of about 90 MB that Pacenote downloads itself. Nobody has to install a browser.
+It is one file of about 90 MB that Pacenote downloads itself. On macOS and Linux nobody has to install a browser.
 
 **What it costs.**
 
 - It is young, and some websites do not work in it. For them there is `--browser chrome`.
+- There is none for Windows. Pacenote uses Chrome there.
 - It draws nothing, so there are no pictures of the screen.
 - A script that never ends closes the connection after about 32 seconds.
-- Small things are missing. `gaps.js` adds the ones that websites need most.
+- Small things are missing. `js/gaps.js` adds the ones that websites need most.
 - It has another license, AGPL-3.0. Pacenote does not contain it. It downloads it from its makers and runs it as a separate program.
 
 **Think again when** a new version breaks more websites than it helps. The code only needs the Chrome DevTools Protocol, so the browser can be changed without touching the rest.
@@ -127,9 +126,9 @@ It is one file of about 90 MB that Pacenote downloads itself. Nobody has to inst
 | Pacenote, first time | <!--=mcp.first.right-->13<!--/--> of <!--=mcp.tasks-->13<!--/--> | <!--=mcp.first.tokens-->14,519<!--/--> | <!--=usd(mcp.first.cost, 4)-->0.0173<!--/--> |
 | Pacenote, second time | <!--=mcp.second.right-->13<!--/--> of <!--=mcp.tasks-->13<!--/--> | <!--=mcp.second.tokens-->6,152<!--/--> | <!--=usd(mcp.second.cost, 4)-->0.0082<!--/--> |
 
-The protocol itself is small: lines of JSON over standard input and output. Pacenote needs seven kinds of messages of it, and they fit into one short file, `protocol.js`, without another library. This file knows nothing about browsers, so other tools can use it as it is. The official SDK is used in the tests, to check that a real client understands the server.
+The protocol itself is small: lines of JSON over standard input and output. Pacenote needs seven kinds of messages of it, and they fit into one short file, `protocol.rs`, without another library. This file knows nothing about browsers, so other tools can use it as it is. That real programs understand the server was tried with Claude Code, Codex, Gemini CLI and opencode.
 
-**What it costs.** Changes of the protocol have to be followed by hand. The list of versions is at the top of `protocol.js`.
+**What it costs.** Changes of the protocol have to be followed by hand. The list of versions is at the top of `protocol.rs`.
 
 **Think again when** the protocol gets something that Pacenote needs and that is hard to build, such as connections over the network with sign-in.
 
@@ -145,7 +144,7 @@ The protocol itself is small: lines of JSON over standard input and output. Pace
 
 ## 8. Commands as lines, not as JSON
 
-**Decision.** The AI answers with lines such as `type 13 Lisbon +enter`, and `say.js` reads them.
+**Decision.** The AI answers with lines such as `type 13 Lisbon +enter`, and `say.rs` reads them.
 
 **Why.** The same command as JSON needs brackets, quotes and field names, and every token that an AI writes costs <!--=times(small.out, small.in)-->5<!--/--> times as much as one it reads. Small AI models also break JSON more easily than a line of text. The reader is forgiving: `13`, `[13]`, `#13`, `e13` and `type Lisbon into 13` all work, and sentences between the commands are ignored.
 
@@ -155,19 +154,24 @@ The protocol itself is small: lines of JSON over standard input and output. Pace
 
 JSON is used where the form of the answer matters: for the second look, for the question which words of a task can change, and for `--schema`.
 
-## 9. Plain JavaScript without a build step
+## 9. One program in Rust
 
-**Decision.** The code is plain JavaScript in ES modules. Types are written as comments (JSDoc), and TypeScript makes the `.d.ts` files from them.
+**Decision.** Pacenote is one program, written in Rust. Version 1 was written in JavaScript for Node.js. Only what runs inside a website is still JavaScript, because a browser understands nothing else there. These files are in `js/`, and they are built into the program.
 
-**Why.**
+**Why.** For version 1, JavaScript was right: there was nothing to build, and an idea could be tried at once. When the design was settled, other things counted more:
 
-- What is in the repository is what runs. An error message shows the real line.
-- You can change a file and try it at once.
-- The reader for the page (`inpage.js`) is sent to the browser as source text. A compiler that adds helper functions would break it.
-- People who use TypeScript get types all the same.
+- **Nothing else has to be installed.** Version 1 needed Node.js 22. Version 2 is one file.
+- **It needs little memory while it waits.** Many AI programs start their MCP servers with every session and keep them running for days. While it waited, version 1 needed <!--=span(speed.waiting.one)-->45.1 to 51.7<!--/--> MB and version 2 needed <!--=span(speed.waiting.two)-->5.9 to 6.5<!--/--> MB (on one Mac, three tries each, without the browser).
+- **Mistakes with types are found before the program runs.** In version 1, types were comments, and nothing checked them against the code.
+- **Other programs can build on it.** The same code is a library for Rust.
 
-There is one dependency, the SDK of Anthropic, because signing in, repeated tries and streaming are better in the hands of its makers. Everything else uses what Node.js 22 brings along: `WebSocket`, `fetch`, `parseArgs` and the test runner. Fewer dependencies also mean fewer strangers in a program that types passwords.
+**How we checked that it is still the same.** We gave <!--=same.pages-->2,576<!--/--> recorded pages to both versions and compared everything they made of them. All <!--=same.notes-->10,301<!--/--> notes were the same, letter for letter. The tests of version 1 were carried over, except those for parts that are gone. What version 1 has remembered works in version 2.
 
-**What it costs.** Types in comments are longer to write than in TypeScript, and nothing checks them against the code. Only the tests find such mistakes.
+**What it costs.**
 
-**Think again when** many people work on the code and mistakes with types become common. The first step would be to switch on `checkJs`.
+- There is a build step now. The first build takes a few minutes, and after a change it takes some seconds.
+- Each kind of computer needs a program of its own. There are five, and all of them have to be built and tried for every release.
+- There are more packages. Version 1 used one library and what Node.js brings along. In Rust, the network, the encryption and the search patterns are packages too, about 150 in all. [THIRD-PARTY.txt](../THIRD-PARTY.txt) names them. For a program that types passwords, fewer would be better.
+- Programs in JavaScript cannot import it any more. They can start the command or the MCP server. The notes for a page of Playwright or Puppeteer are only in [version 1](https://github.com/Danadev25L/pacenote/tree/v1.0.0).
+
+**Think again when** many people want to use Pacenote from JavaScript. The first step would be a small package that starts this program, and not a second Pacenote.
