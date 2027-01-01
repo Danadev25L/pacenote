@@ -14,7 +14,7 @@ use serde_json::{Value, json};
 use site::Site;
 use tokio::process::Command;
 
-/// An AI that can book a table, pay, sign in and find a phone number
+/// An AI that can book a table, pay, sign in, find a phone number and follow a link to another website
 fn reply(q: &Asked) -> String {
     let find = |pattern: &str, text: &str| Regex::new(pattern).expect("a pattern").captures(text).map(|m| m[m.len() - 1].to_string());
     let task = find("TASK: (.*)", &q.text).unwrap_or_default();
@@ -38,6 +38,13 @@ fn reply(q: &Asked) -> String {
     }
     if task.contains("phone number") {
         return "done 555 0199".into();
+    }
+    if task.contains("partner") {
+        return match () {
+            () if q.text.contains("PAGE: Start") => "done I was there".into(),
+            () if q.text.contains("not on the list") => "fail I may not go there".into(),
+            () => numbers("click <Partner>", &q.text),
+        };
     }
     if q.text.contains("PAGE: Booked") {
         return "done Booked".into();
@@ -217,6 +224,22 @@ fn without_a_person_nothing_is_paid_unless_yes() {
         assert!(!paid());
         s.go(&["Pay the cart", "--start", &s.at("/cart"), "--steps", "1", "--yes"]).await;
         assert!(paid());
+    });
+}
+
+#[test]
+fn only_keeps_it_on_the_websites_that_are_named() {
+    site::run(async {
+        let s = Stage::new().await;
+        let start = s.at("/notes");
+        // The partner is at localhost. For a browser that is another website than 127.0.0.1.
+        let look = |only| ["Look at the partner", "--start", &start, "--only", only];
+        let one = s.go(&look("127.0.0.1")).await;
+        assert_eq!((one.code, one.out.as_str()), (Some(1), ""), "{}", one.err);
+        has(&one.err, r"localhost is not on the list of allowed websites \(127\.0\.0\.1\)");
+        lacks(&s.brain.seen().iter().map(|q| q.text.as_str()).collect::<String>(), "PAGE: Start");
+        let both = s.go(&look("127.0.0.1, localhost")).await;
+        assert_eq!((both.code, both.out.as_str()), (Some(0), "I was there\n"), "{}", both.err);
     });
 }
 
